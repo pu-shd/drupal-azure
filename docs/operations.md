@@ -201,20 +201,35 @@ az storage file download --account-name "$STORAGE" --account-key "$KEY" \
 > Do not skip the removal.
 
 Restoring runs inside the deployment, because the MySQL server has no public
-endpoint:
+endpoint.
+
+**First, snapshot what you are about to replace, and stop if that fails.**
+Nothing does this for you: the entrypoint takes pre-deploy dumps but has no
+restore path of its own. Restoring without a snapshot discards the only copy of
+the current data on the way to overwriting it.
+
+```bash
+# App Service. drush appends .gz; check the file exists and is not tiny before going on.
+./scripts/kudu.sh run "vendor/bin/drush sql:dump --gzip --result-file=/home/deploy-backups/pre-restore-$(date -u +%Y%m%dT%H%M%SZ).sql"
+./scripts/kudu.sh ls /home/deploy-backups
+```
+
+Then restore. Run the pipeline under `pipefail`: without it, a truncated or
+corrupt dump makes `gzip` fail while the pipeline reports `drush`'s success.
 
 ```bash
 # App Service
-./scripts/kudu.sh run "gzip -dc /home/deploy-backups/<file>.sql.gz | vendor/bin/drush sql:cli"
+./scripts/kudu.sh run "bash -o pipefail -c 'gzip -dc /home/deploy-backups/<file>.sql.gz | vendor/bin/drush sql:cli'"
 
-# Container Apps
-./scripts/drush.sh -- sql:query --file=/var/www/html/private/deploy-backups/<file>.sql
+# Container Apps (sql:query accepts a gzipped file)
+./scripts/drush.sh -- sql:query --file=/var/www/html/private/.deploy-backups/<file>.sql.gz
 ```
 
-Before restoring over a working database, take a snapshot of what you are about to
-replace. The entrypoint's own restore path does this automatically and refuses to
-proceed if the snapshot fails — "proceeding anyway" would discard the only copy of
-the current data on the way to overwriting it.
+Afterwards, check the result rather than the exit code alone: `drush status`
+must report a successful bootstrap, and `drush updatedb:status` shows whether
+the restored schema is behind the running code. If it is, you restored a
+pre-deploy dump under the new image: roll the image back as well, or clear the
+deploy marker so the next boot runs the updates again.
 
 `DRUPAL_BACKUP_KEEP` (default 10) bounds how many are retained. They are
 timestamped rather than a single overwritten slot on purpose: a change that lands
