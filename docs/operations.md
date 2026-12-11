@@ -98,9 +98,14 @@ az storage file list --account-name "$STORAGE" --account-key "$KEY" \
   "critical_failed": false,
   "hash_salt_fingerprint": "9f2c…",   // NOT the secret — see below
   "db_password_fingerprint": "41ae…",
-  "steps": { "pre_deploy_backup": 0, "updb": 0, "config_import": 3, "cache_rebuild": 0 }
+  "steps": { "pre_deploy_backup": 0, "updb": 0, "config_import": 0, "config_drift": 1, "cache_rebuild": 0 }
 }
 ```
+
+Here the import succeeded but `drush config:status` still lists differences
+afterwards, so the next deploy will import the same items again. The log
+carries the list. Export what the site actually holds, or fix `config/sync`;
+[drupal-core-upgrades.md](drupal-core-upgrades.md) explains the usual cause.
 
 `status: degraded` with `critical_failed: false` means something failed that does
 not force a retry. Read `steps` to see what — that is the whole reason the file

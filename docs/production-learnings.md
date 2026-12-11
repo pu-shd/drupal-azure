@@ -38,6 +38,8 @@ The worst category: something is broken and every signal says it is fine.
 | `exit("message")` prints the string and **exits zero** — so a fatal misconfiguration reported as a successful run | `exit(1)` in `settings.azure.php` | `tests/php/FailClosedTest.php` |
 | An import without `NO_AUTO_VALUE_ON_ZERO` renumbers Drupal's `uid 0`, so **anonymous visitors appear to be the administrator**. The import reports complete success | `scripts/migrate.sh` sets it *and verifies the result* | — |
 | `drush site:install` **appends a hash salt to the git-tracked `settings.php`** whenever the file is writable | the install scripts make it read-only for the duration | `tests/shell/run.sh` |
+| `config:import` **succeeded on every deploy for months while re-importing the same 22 items**: saving some entities adds keys `config/sync` lacked, so the next import saw a difference again | `config_drift` step runs `drush config:status` after the import, fails closed, tolerated | `tests/shell/entrypoint-guards.sh` |
+| On macOS's bash 3.2, a test with `set -e` and an EXIT trap **exits 0 on a syntax error**, so a broken test file passed | `FINISHED` sentinel in the trap; counter files also require `PASSED > 0` | — |
 
 ## Failures that surface months later, somewhere else
 
@@ -77,6 +79,7 @@ neither.
 | Site works under drush, cannot connect over HTTP | php-fpm's `clear_env` default wipes the environment before a worker handles a request |
 | A build failing on a different package each time | Composer does not fall back to source, so one transient GitHub 429 kills it. Three consecutive production deploys died this way |
 | CI green on the wrong PHP | `docker build` reuses a cached layer for a changed `FROM`. A PHP 8.4 bump nearly shipped with CI green on 8.3 |
+| Every page and every drush command fails right after a core minor upgrade | a contrib module decorates a core service the minor removed (`user.toolbar_link_builder` in 11.5), so the container cannot build. [drupal-core-upgrades.md](drupal-core-upgrades.md) |
 
 ## Security gaps that looked fine in review
 
@@ -98,15 +101,17 @@ neither.
 | `baseName` allowed 16 characters but the storage account name caps at 24, so a long name failed **after** the VNet and MySQL server existed | `@maxLength(11)`, plus a check before provisioning |
 | `composer update` committed to `main` and deployed unreviewed — a Drupal update moves core and thirty modules at once | `composer-update.yml` opens a PR with a package diff and an audit |
 | An advisory published on a Tuesday sat unnoticed until the following Monday | `security-audit.yml`, daily, one tracking issue |
+| Drupal 11.5 arrived **inside the weekly dependency PR**, next to dozens of routine bumps. Its database updates moved body fields to a new module, and with the old `config/sync` the deploy's `config:import` fails | core held on its minor (`scripts/drupal-core-hold.sh`); a core minor gets its own PR. Config method in [drupal-core-upgrades.md](drupal-core-upgrades.md) |
 
 ---
 
-## Current template baseline (2026-11-17)
+## Current template baseline (2026-12-11)
 
-The reference applications now lock Drupal 11.4.12 and use PHP 8.4.27 images.
-The template includes the Drupal 11.4.13 security release. Its Composer lockfile
-resolves the shared modules for Drupal 11, and CI and Composer's platform setting
-match the images. PHPUnit metadata and configuration use the Drupal 11 test
+The reference applications and the template lock Drupal 11.5.0 and use PHP
+8.4.27 images. Composer's platform setting, CI and the update workflow run the
+same PHP. The core constraints are `^11.5`; a later minor arrives as its own PR
+([Drupal core upgrades](drupal-core-upgrades.md)). Drupal 12.0 is released but
+not adopted: a major needs its own upgrade plan. PHPUnit metadata and configuration use the Drupal 11 test
 toolchain.
 
 Fresh database deployments target MySQL 8.4. The database probe covers the CLI,
