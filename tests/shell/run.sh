@@ -276,8 +276,32 @@ check "Dockerfile and Dockerfile.dev pin the same PHP" "$php_dev" "$php_prod"
 php_platform=$(python3 -c "import json;print(json.load(open('composer.json'))['config']['platform']['php'])")
 check "composer platform PHP matches the image" "$php_platform" "$php_prod"
 
-php_ci=$(grep -m1 -oE "php-version: '[0-9.]+'" .github/workflows/pull-request.yml | grep -oE '[0-9.]+')
-check "CI resolves dependencies on the image's PHP" "$php_ci" "$php_prod"
+# setup-php honours only the minor, so the workflows pin X.Y and must agree with
+# the image's minor. Every workflow that sets up PHP, not just one: the update
+# and audit workflows resolve and audit the lock file too.
+php_minor="${php_prod%.*}"
+php_ci_found=0
+for wf in .github/workflows/*.yml; do
+  while IFS= read -r v; do
+    php_ci_found=$((php_ci_found + 1))
+    check "$(basename "$wf") sets up the image's PHP minor" "$v" "$php_minor"
+  done < <(grep -oE "php-version: '[^']*'" "$wf" | sed -E "s/php-version: '([^']*)'/\1/")
+done
+(( php_ci_found >= 3 )) && ok "found the PHP setup in $php_ci_found workflow steps" \
+  || no "expected PHP setup in at least 3 workflow steps, found $php_ci_found"
+
+# The test image, its build script and compose must not carry a version of
+# their own: each is a place a bump can be missed, so they inherit it instead.
+if grep -qE 'drupal-azure-(dev|tests):[0-9]' Dockerfile.test scripts/test-container.sh; then
+  no "Dockerfile.test or test-container.sh hard-codes a PHP image tag"
+else
+  ok "the test image takes its PHP version from the Dockerfile"
+fi
+if grep -qE '^\s*PHP_VERSION:' docker-compose.yml; then
+  no "docker-compose.yml overrides Dockerfile.dev's PHP_VERSION"
+else
+  ok "docker-compose.yml uses Dockerfile.dev's PHP_VERSION"
+fi
 
 # The private-files path appears in the Bicep mount, the settings overlay default
 # and the entrypoint's backup directory. If they diverge, private files are

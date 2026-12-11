@@ -42,9 +42,13 @@ is a fair trade and also means `composer show` is available when diagnosing a
 running container.
 
 `scripts/verify-production-image.sh` asserts that the image's PHP matches
-`ARG PHP_VERSION`, that `Dockerfile.dev` agrees, and that CI resolves
-dependencies on the same version — because CI validating a different runtime than
-production runs is how a version bump ships broken.
+`ARG PHP_VERSION` and that CI sets up the same minor — because CI validating a
+different runtime than production runs is how a version bump ships broken.
+`tests/shell/run.sh` checks every other pin against the Dockerfile:
+`Dockerfile.dev`, Composer's platform setting and each workflow's `setup-php`.
+The test image, `test-container.sh` and compose carry no version of their own.
+Workflows pin only the minor because `setup-php` installs the newest patch of it
+regardless. See [Upgrading PHP](php-upgrades.md).
 
 ---
 
