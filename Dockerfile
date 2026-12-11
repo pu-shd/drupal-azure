@@ -64,7 +64,17 @@ RUN chmod +x /usr/local/bin/install-php-extensions \
 # ---------------------------------------------------------------------------
 # Composer
 # ---------------------------------------------------------------------------
-COPY --from=composer:2.8.12 /usr/bin/composer /usr/local/bin/composer
+# The official phar, pinned by version AND checksum, not `COPY --from=composer:X`.
+# The phar ships in the image, so its own advisories ship too, and `composer
+# audit` never sees them: it audits composer.lock, not this binary. 2.8.12 had
+# 15 by the time anyone looked. The composer:* images also lag Composer's
+# security releases (2.11.4 shipped days before an image did). To update, take
+# the version and sha256 from https://getcomposer.org/download/ and change both;
+# a mismatched checksum fails the build.
+ARG COMPOSER_VERSION=2.11.4
+ADD --checksum=sha256:564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de \
+    https://getcomposer.org/download/${COMPOSER_VERSION}/composer.phar /usr/local/bin/composer
+RUN chmod 0755 /usr/local/bin/composer
 
 # ---------------------------------------------------------------------------
 # PHP configuration

@@ -89,6 +89,16 @@ elif [[ -n "$ci_php" ]]; then
   fail "CI sets up PHP $ci_php but the image is $want_php: CI would validate the wrong runtime"
 fi
 
+# The Composer phar in the image is the one the Dockerfile pins. Its own
+# advisories are invisible to `composer audit`, which reads composer.lock.
+want_composer="$(grep -m1 '^ARG COMPOSER_VERSION=' Dockerfile | cut -d= -f2)"
+got_composer="$(run 'composer --version 2>/dev/null' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)"
+if [[ -n "$want_composer" && "$got_composer" == "$want_composer" ]]; then
+  pass "Composer $got_composer matches the Dockerfile"
+else
+  fail "Composer mismatch: Dockerfile pins '${want_composer:-?}', image has '${got_composer:-?}'"
+fi
+
 # ── 2. Extensions ───────────────────────────────────────────────────────────
 # The list is captured ONCE rather than per extension. Starting a container per
 # extension and piping into `grep -q` interacts with `set -o pipefail` and can

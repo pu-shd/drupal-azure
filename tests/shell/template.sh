@@ -93,6 +93,22 @@ class TemplateTest(unittest.TestCase):
         # A regex that stopped matching would otherwise pass vacuously.
         self.assertGreater(found, 10)
 
+    def test_composer_binary_is_pinned_and_verified(self):
+        # The phar ships in the image, so its advisories ship too, and composer
+        # audit only reads composer.lock. A composer:X image tag also lags
+        # Composer's security releases. Both images must take the same phar,
+        # pinned by version and checksum.
+        pins = []
+        for path in ('Dockerfile', 'Dockerfile.dev'):
+            text = pathlib.Path(path).read_text()
+            self.assertIsNone(re.search(r'^COPY --from=composer', text, re.M), f'{path} copies Composer from an image')
+            version = re.search(r'^ARG COMPOSER_VERSION=(\d+\.\d+\.\d+)$', text, re.M)
+            checksum = re.search(r'^ADD --checksum=sha256:([0-9a-f]{64}) \\\n\s+https://getcomposer\.org/download/\$\{COMPOSER_VERSION\}/composer\.phar ', text, re.M)
+            self.assertIsNotNone(version, f'{path} has no ARG COMPOSER_VERSION')
+            self.assertIsNotNone(checksum, f'{path} does not ADD the phar with a sha256 checksum')
+            pins.append((version[1], checksum[1]))
+        self.assertEqual(pins[0], pins[1], 'Dockerfile and Dockerfile.dev take different Composer phars')
+
     def test_composer_update_body_stays_out_of_the_commit(self):
         # create-pull-request commits every change in the working tree. A body
         # file written there lands in the update PR and then on main.
