@@ -84,21 +84,17 @@ abstract class SettingsOverlayTestCase extends TestCase {
   }
 
   /**
-   * The PDO attribute keys, resolved the same way the overlay resolves them.
+   * The PDO attribute keys the overlay uses.
    *
-   * PHP 8.5 deprecated PDO::MYSQL_* in favour of Pdo\Mysql::*; the overlay
-   * handles both, so the test must ask for whichever one is in play rather than
-   * hard-coding the old name and emitting the very deprecation it is testing
-   * around.
+   * Pdo\Mysql::*, as in the overlay: PHP 8.5 deprecates PDO::MYSQL_*, and the
+   * test must not emit the deprecation it guards against.
    */
   protected function sslCaAttribute(): int {
-    return defined('Pdo\\Mysql::ATTR_SSL_CA') ? \Pdo\Mysql::ATTR_SSL_CA : \PDO::MYSQL_ATTR_SSL_CA;
+    return \Pdo\Mysql::ATTR_SSL_CA;
   }
 
   protected function sslVerifyAttribute(): int {
-    return defined('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')
-      ? \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT
-      : \PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT;
+    return \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT;
   }
 
   /**
