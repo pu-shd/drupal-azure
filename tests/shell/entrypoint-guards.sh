@@ -143,6 +143,49 @@ fp_b=$(secret_fingerprint "value-b")
                                             || no "did not report an unset secret distinctly"
 
 # ---------------------------------------------------------------------------
+# config_drift_check: a successful config:import does not prove the active
+# config matches config/sync. Only drush exiting 0 AND saying so counts.
+# ---------------------------------------------------------------------------
+printf '\nconfig_drift_check\n'
+
+stub_drush() { # stub_drush <exit-code> <stderr-text>
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" %q >&2\nexit %d\n' "$2" "$1" > "$TMP/drush"
+  chmod +x "$TMP/drush"
+}
+
+stub_drush 0 " [notice] No differences between DB and sync directory."
+config_drift_check "$TMP/drush" >/dev/null 2>&1 \
+  && ok "clean config:status passes" \
+  || no "clean config:status was reported as drift"
+
+stub_drush 0 " Name                          State
+ field.field.node.page.body    Different"
+config_drift_check "$TMP/drush" >/dev/null 2>&1 \
+  && no "a listed difference was reported as clean" \
+  || ok "a listed difference is drift"
+
+stub_drush 1 " [error] Drupal could not bootstrap."
+config_drift_check "$TMP/drush" >/dev/null 2>&1 \
+  && no "a failing drush was reported as clean" \
+  || ok "a failing drush is not mistaken for clean"
+
+# Fail closed: the notice alone is not enough if drush still failed.
+stub_drush 3 " [notice] No differences between DB and sync directory."
+config_drift_check "$TMP/drush" >/dev/null 2>&1 \
+  && no "the notice with a non-zero exit was reported as clean" \
+  || ok "the notice with a non-zero exit is not clean"
+
+# Wired as TOLERATED: drift degrades the boot but must not force a retry.
+BOOT_STATUS=ok; CRITICAL_FAILED=false; BOOT_STEPS=()
+run_step tolerated config_drift config_drift_check "$TMP/drush" >/dev/null 2>&1
+[[ "$BOOT_STATUS" == "degraded" && "$CRITICAL_FAILED" == "false" ]] \
+  && ok "drift degrades the boot without withholding the version marker" \
+  || no "drift changed the retry decision (status=$BOOT_STATUS critical=$CRITICAL_FAILED)"
+grep -q 'run_step tolerated config_drift config_drift_check' docker-entrypoint.sh \
+  && ok "the entrypoint runs the drift check as a tolerated step" \
+  || no "the entrypoint does not run config_drift_check as a tolerated step"
+
+# ---------------------------------------------------------------------------
 # run_step: critical vs tolerated
 # ---------------------------------------------------------------------------
 printf '\nrun_step\n'
