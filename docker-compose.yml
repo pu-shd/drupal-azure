@@ -52,8 +52,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-      args:
-        PHP_VERSION: "8.4.27"
+      # No PHP_VERSION arg: Dockerfile.dev's default is the one pin, checked
+      # against the production Dockerfile by tests/shell/run.sh.
     depends_on:
       db:
         condition: service_healthy

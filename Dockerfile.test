@@ -1,5 +1,8 @@
-# Build Dockerfile.dev as drupal-azure-dev:8.4.27 first (scripts/test-container.sh).
-FROM drupal-azure-dev:8.4.27
+# Build Dockerfile.dev as drupal-azure-dev:<PHP_VERSION> first; scripts/test-container.sh
+# does both and passes the version read from the production Dockerfile. No
+# default, so building this without it fails instead of testing a stale image.
+ARG PHP_VERSION
+FROM drupal-azure-dev:${PHP_VERSION}
 RUN apt-get update && apt-get install -y --no-install-recommends jq python3 shellcheck \
     && rm -rf /var/lib/apt/lists/*
 COPY composer.json composer.lock ./

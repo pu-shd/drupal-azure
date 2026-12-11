@@ -91,6 +91,7 @@ neither.
 | ACR's admin account: one shared push-capable credential in the app's config, unattributable, rotated by hand | `adminUserEnabled: false`, pull by managed identity |
 | `mysql -p"$PASSWORD"` publishes the credential to every process via `/proc` | `MYSQL_PWD` throughout |
 | `.dockerignore`'s `*.sql` matches only **top-level** files, and `docker build .` sends untracked files — so a developer's working dump shipped inside the image | patterns written twice; `verify-production-image.sh` asserts on the **artifact**, not the ignore file |
+| The Composer binary **shipped in the image** was 2.8.12, with 15 advisories against Composer itself. `composer audit` reads `composer.lock`, so the daily audit never saw them, and the `composer:*` images lag Composer's security releases | the official phar, pinned by version and `ADD --checksum`; `verify-production-image.sh` checks the version in the image; `tests/shell/template.sh` |
 
 ## Deployment ergonomics that cost real time
 
@@ -107,12 +108,13 @@ neither.
 
 ## Current template baseline (2026-12-11)
 
-The reference applications and the template lock Drupal 11.5.0 and use PHP
-8.4.27 images. Composer's platform setting, CI and the update workflow run the
-same PHP. The core constraints are `^11.5`; a later minor arrives as its own PR
-([Drupal core upgrades](drupal-core-upgrades.md)). Drupal 12.0 is released but
-not adopted: a major needs its own upgrade plan. PHPUnit metadata and configuration use the Drupal 11 test
-toolchain.
+The reference applications and the template lock Drupal 11.5.0. The template
+uses PHP 8.4.28 images and the applications 8.4.27. Composer's platform setting,
+CI and the update workflow run the same PHP. The core constraints are `^11.5`; a
+later minor arrives as its own PR ([Drupal core
+upgrades](drupal-core-upgrades.md)). Drupal 12.0 is released but not adopted: a
+major needs its own upgrade plan. PHPUnit metadata and configuration use the
+Drupal 11 test toolchain.
 
 Fresh database deployments target MySQL 8.4. The database probe covers the CLI,
 PDO, schema dump and Drupal bootstrap paths so authentication changes are tested

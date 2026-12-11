@@ -37,7 +37,11 @@ jobs:
         with:
           # Same PHP as the Dockerfile, so the audit resolves exactly as the
           # runtime does.
-          php-version: '8.4.27'
+          # The minor only: setup-php installs the newest patch of it whatever
+          # patch is written here (asked for 8.4.27, it installed 8.4.28).
+          # Dependencies resolve against config.platform.php in composer.json,
+          # which pins the exact version; the container jobs run the image.
+          php-version: '8.4'
           tools: composer:v2
 
       - name: Audit

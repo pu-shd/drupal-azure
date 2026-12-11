@@ -21,6 +21,7 @@ Start at the repository [README](../README.md) if you have not already.
 | **[Troubleshooting](troubleshooting.md)** | Something is broken. Organised by symptom |
 | **[Operations](operations.md)** | The day-two runbook |
 | **[Drupal core upgrades](drupal-core-upgrades.md)** | Core minor PRs, the config they change, removing a module |
+| **[Upgrading PHP](php-upgrades.md)** | Where the PHP version lives, and the bump procedure |
 | **[Migrating a site](migrating-a-site.md)** | Bringing an existing Drupal site in |
 
 ## Background

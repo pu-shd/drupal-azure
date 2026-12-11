@@ -80,11 +80,23 @@ fi
 
 # Keep the CI matrix honest too: resolving dependencies on a different PHP than
 # production runs produces a lock file the runtime may not satisfy.
+# setup-php installs the newest patch of whatever minor is named, so CI pins the
+# minor and is compared on the minor.
 ci_php="$(grep -hm1 -oE "php-version: '[0-9.]+'" .github/workflows/pull-request.yml | grep -oE '[0-9.]+' || true)"
-if [[ -n "$ci_php" && "$ci_php" == "$want_php" ]]; then
-  pass "CI resolves dependencies on PHP $ci_php, the same as the image"
+if [[ -n "$ci_php" && "$ci_php" == "${want_php%.*}" ]]; then
+  pass "CI sets up PHP $ci_php, the image's minor"
 elif [[ -n "$ci_php" ]]; then
-  fail "CI uses PHP $ci_php but the image is $want_php: CI would validate the wrong runtime"
+  fail "CI sets up PHP $ci_php but the image is $want_php: CI would validate the wrong runtime"
+fi
+
+# The Composer phar in the image is the one the Dockerfile pins. Its own
+# advisories are invisible to `composer audit`, which reads composer.lock.
+want_composer="$(grep -m1 '^ARG COMPOSER_VERSION=' Dockerfile | cut -d= -f2)"
+got_composer="$(run 'composer --version 2>/dev/null' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)"
+if [[ -n "$want_composer" && "$got_composer" == "$want_composer" ]]; then
+  pass "Composer $got_composer matches the Dockerfile"
+else
+  fail "Composer mismatch: Dockerfile pins '${want_composer:-?}', image has '${got_composer:-?}'"
 fi
 
 # ── 2. Extensions ───────────────────────────────────────────────────────────

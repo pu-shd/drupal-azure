@@ -1,6 +1,6 @@
 # Drupal on Azure
 
-A deployment template for Composer-based Drupal 11.4 on Azure, using PHP 8.4.27
+A deployment template for Composer-based Drupal 11.5 on Azure, using PHP 8.4.28
 and MySQL 8.4. Start with [adapting the template](docs/new-project.md).
 
 ```bash
@@ -65,6 +65,7 @@ Also available as an index: [`docs/`](docs/README.md).
 | **[Troubleshooting](docs/troubleshooting.md)** | Start here when something breaks. Organised by symptom |
 | **[Operations](docs/operations.md)** | Logs, rollbacks, restores, drush, scaling |
 | **[Drupal core upgrades](docs/drupal-core-upgrades.md)** | Core minor PRs, carrying the config they change, removing a module |
+| **[Upgrading PHP](docs/php-upgrades.md)** | Where the PHP version lives, and the bump procedure |
 | **[Configuration](docs/configuration.md)** | Every variable, and where it comes from |
 
 **Setting things up**

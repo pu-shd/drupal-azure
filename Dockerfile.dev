@@ -12,7 +12,7 @@
 #   * no entrypoint deploy sequence — scripts/local-dev.sh drives that explicitly
 #   * errors displayed in the response, because that is the point of local dev
 # ===========================================================================
-ARG PHP_VERSION=8.4.27
+ARG PHP_VERSION=8.4.28
 FROM php:${PHP_VERSION}-fpm-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -24,7 +24,11 @@ RUN chmod +x /usr/local/bin/install-php-extensions \
     && install-php-extensions gd pdo_mysql zip intl opcache apcu uploadprogress pdo_sqlite \
     && rm -f /usr/local/bin/install-php-extensions
 
-COPY --from=composer:2.8.12 /usr/bin/composer /usr/local/bin/composer
+# Same phar, version and checksum as the production Dockerfile (see there).
+ARG COMPOSER_VERSION=2.11.4
+ADD --checksum=sha256:564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de \
+    https://getcomposer.org/download/${COMPOSER_VERSION}/composer.phar /usr/local/bin/composer
+RUN chmod 0755 /usr/local/bin/composer
 
 RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini" \
     && { \
