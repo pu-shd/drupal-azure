@@ -1,6 +1,6 @@
 # Drupal on Azure
 
-A deployment template for Composer-based Drupal 11.5 on Azure, using PHP 8.4.28
+A deployment template for Composer-based Drupal 11.5 on Azure, using PHP 8.5.13
 and MySQL 8.4. Start with [adapting the template](docs/new-project.md).
 
 ```bash

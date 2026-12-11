@@ -11,9 +11,9 @@ import unittest
 class TemplateTest(unittest.TestCase):
     def test_runtime_parity(self):
         for path in ('Dockerfile', 'Dockerfile.dev'):
-            self.assertIn('ARG PHP_VERSION=8.4.28', pathlib.Path(path).read_text())
+            self.assertIn('ARG PHP_VERSION=8.5.13', pathlib.Path(path).read_text())
         manifest = json.loads(pathlib.Path('composer.json').read_text())
-        self.assertEqual('8.4.28', manifest['config']['platform']['php'])
+        self.assertEqual('8.5.13', manifest['config']['platform']['php'])
         # The core constraints move together, and the lock must sit on that
         # minor: a scaffold or core-dev left on the old minor resolves, but
         # scaffolds and tests against a different core than the one deployed.

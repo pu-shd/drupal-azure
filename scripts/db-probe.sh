@@ -39,8 +39,9 @@ check timeout 30 php -r '
   $options = [PDO::ATTR_TIMEOUT => 10];
   $mode = getenv("DRUPAL_DB_SSL_MODE") ?: "verify";
   if ($mode !== "off") {
-    $options[PDO::MYSQL_ATTR_SSL_CA] = getenv("DRUPAL_DB_SSL_CA") ?: "/etc/ssl/certs/ca-certificates.crt";
-    $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = $mode === "verify";
+    // Pdo\Mysql::*, not PDO::MYSQL_*, which PHP 8.5 deprecates.
+    $options[Pdo\Mysql::ATTR_SSL_CA] = getenv("DRUPAL_DB_SSL_CA") ?: "/etc/ssl/certs/ca-certificates.crt";
+    $options[Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT] = $mode === "verify";
   }
   $pdo = new PDO("mysql:host=" . getenv("DRUPAL_DB_HOST") . ";port=" . (getenv("DRUPAL_DB_PORT") ?: "3306") . ";dbname=" . getenv("DRUPAL_DB_NAME"), getenv("DRUPAL_DB_USER"), getenv("DRUPAL_DB_PASSWORD"), $options);
   exit($pdo->query("SELECT 1")->fetchColumn() == 1 ? 0 : 1);'

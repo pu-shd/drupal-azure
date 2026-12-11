@@ -171,19 +171,12 @@ $databases['default']['default'] = [
       return [];
     }
     $ca = getenv('DRUPAL_DB_SSL_CA') ?: '/etc/ssl/certs/ca-certificates.crt';
-    // PHP 8.5 deprecated the PDO::MYSQL_* constants in favour of Pdo\Mysql::*.
-    // Resolving both keeps this file working on the PHP the image pins today and
-    // on the one it will be bumped to, without a deprecation notice on every
-    // request in between.
-    $ca_attr = defined('Pdo\\Mysql::ATTR_SSL_CA')
-      ? \Pdo\Mysql::ATTR_SSL_CA
-      : \PDO::MYSQL_ATTR_SSL_CA;
-    $verify_attr = defined('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT')
-      ? \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT
-      : \PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT;
+    // Pdo\Mysql::*, not PDO::MYSQL_*: PHP 8.5 deprecates the old names, and
+    // this file runs on every request, so they would log a deprecation each
+    // time. Pdo\Mysql exists since PHP 8.4, the oldest PHP this template runs.
     return [
-      $ca_attr => $ca,
-      $verify_attr => ($mode === 'verify'),
+      \Pdo\Mysql::ATTR_SSL_CA => $ca,
+      \Pdo\Mysql::ATTR_SSL_VERIFY_SERVER_CERT => ($mode === 'verify'),
     ];
   })(),
 ];
