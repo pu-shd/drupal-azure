@@ -41,7 +41,7 @@
         },
         "sort-packages": true,
         "platform": {
-            "php": "8.4.28"
+            "php": "8.5.13"
         }
     },
     "extra": {

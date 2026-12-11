@@ -50,7 +50,38 @@ Docker can reuse a cached layer from the old base image and report success.
 A patch bump needs no code changes and no dependency changes. If Composer wants
 to change packages, stop: that is not a patch bump.
 
-### Applying it to an application
+## A minor upgrade (8.4 → 8.5)
+
+The same steps, plus three things a patch bump does not need.
+
+1. **Workflows move to the new minor.** The consistency check lists them.
+2. **Check the extensions build.** A new minor is where a PECL extension
+   without a compatible release breaks the image build. Build a throwaway image
+   first, with only the base image and `install-php-extensions`, and run
+   `php -m`. For 8.5.13 every extension built, with the existing installer
+   (2.9.13): apcu 5.1.28, uploadprogress 2.0.2, and opcache, which 8.5
+   compiles in.
+3. **Run phpstan on the new PHP before anything else.** Deprecations surface
+   there first. `test-container.sh` runs it inside the new dev image, which the
+   host PHP cannot stand in for.
+
+What 8.5 changed for the template:
+
+- **`PDO::MYSQL_ATTR_*` is deprecated** in favour of `Pdo\Mysql::ATTR_*`
+  (available since 8.4). The settings overlay uses them for the database TLS
+  options and runs on every request, so the old names would log a deprecation
+  on each one. phpstan reported 4 uses in the overlay and its test, and
+  `scripts/db-probe.sh` had 2 more outside phpstan's reach. The template now
+  uses `Pdo\Mysql::*` only; since 8.4 is its oldest PHP, no fallback is
+  needed. Search an application with
+  `grep -rn 'PDO::MYSQL_ATTR' --exclude-dir=vendor --exclude-dir=core .`
+  (both reference applications had none on 2026-12-11).
+- Composer 2.11.4 runs on 8.5 without deprecation output. Composer 2.8.12,
+  which the images shipped before, has advisories of its own (see
+  [production learnings](production-learnings.md)).
+- The lock file did not change: every locked package allows 8.5.
+
+## Applying it to an application
 
 The applications differ in file layout. They pin the version in their own
 `Dockerfile`, `Dockerfile.dev`, `composer.json` and workflows (one application's update

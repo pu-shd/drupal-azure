@@ -109,7 +109,7 @@ neither.
 ## Current template baseline (2026-12-11)
 
 The reference applications and the template lock Drupal 11.5.0. The template
-uses PHP 8.4.28 images and the applications 8.4.27. Composer's platform setting,
+uses PHP 8.5.13 images and the applications 8.4.27. Composer's platform setting,
 CI and the update workflow run the same PHP. The core constraints are `^11.5`; a
 later minor arrives as its own PR ([Drupal core
 upgrades](drupal-core-upgrades.md)). Drupal 12.0 is released but not adopted: a

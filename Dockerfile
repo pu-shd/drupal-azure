@@ -20,7 +20,7 @@
 # Bump both this and the CI matrix together — scripts/verify-production-image.sh
 # asserts they agree, because CI testing a different PHP than production runs is
 # how a version bump ships broken.
-ARG PHP_VERSION=8.4.28
+ARG PHP_VERSION=8.5.13
 
 FROM php:${PHP_VERSION}-fpm-bookworm
 
