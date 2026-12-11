@@ -6,6 +6,7 @@
 #   ./scripts/verify-site.sh https://host
 #   ./scripts/verify-site.sh https://host --expect 503        # during maintenance
 #   ./scripts/verify-site.sh https://host --endpoints /=403,/user/login=302
+#   ./scripts/verify-site.sh https://host --endpoints "/=200|403"       # either status
 #   ./scripts/verify-site.sh https://host --allow-inconclusive
 #   ./scripts/verify-site.sh https://host --expect-block      # assert the allow-list bites
 #
@@ -134,7 +135,9 @@ for spec in "${ENDPOINT_SPECS[@]}"; do
   if [[ "$spec" == "$path" ]]; then
     want="$EXPECT"
   else
-    want="${spec#*=}"
+    # Alternatives within one endpoint use "|" (/=200|403), because "," already
+    # separates endpoints in --endpoints.
+    want="${spec#*=}"; want="${want//|/,}"
   fi
   # An explicit --expect wins over a per-endpoint default, which is what makes
   # `--expect 503` usable across the board during a maintenance window.
@@ -187,7 +190,10 @@ for spec in "${ENDPOINT_SPECS[@]}"; do
       outcome=fail
       reason="--expect-block was given, but the application answered: the ingress allow-list is not refusing this request"
 
-    elif [[ "$spec" == /user/login && "$code" == 302 && "$EXPECT_EXPLICIT" == 0 ]] \
+    # `/` too: Drupal 11.5's standard profile has no page an anonymous visitor
+    # can read, so a new site's front page is the sign-in route, and with Entra
+    # configured `/` redirects exactly as /user/login does.
+    elif [[ ( "$path" == / || "$path" == /user/login ) && "$code" == 302 && "$EXPECT_EXPLICIT" == 0 ]] \
       && grep -qiE '^location: /([[:alnum:]_-]+/)?oauth/login[[:space:]]*$' "$WORK/h"; then
       outcome=pass
       reason="Drupal redirected sign-in to its Entra OAuth route"

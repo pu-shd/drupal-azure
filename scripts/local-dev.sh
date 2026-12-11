@@ -133,6 +133,11 @@ else
       --site-name="Local development" -y || install_rc=$?
     "${COMPOSE[@]}" exec -T web chmod u+w web/sites/default/settings.php
     (( install_rc == 0 )) || { err "drush site:install failed"; exit 1; }
+    # # Drupal 11.5's standard profile makes /admin/welcome the front page, which
+    # answers anonymous visitors with 403 by design. verify-site.sh checks that `/`
+    # renders, so use the front page core's own standard recipe uses instead.
+    "${COMPOSE[@]}" exec -T web vendor/bin/drush config:set system.site page.front /user/login -y \
+      || { err "could not set the front page"; exit 1; }
     ok "Installed (admin / admin)"
   fi
 fi

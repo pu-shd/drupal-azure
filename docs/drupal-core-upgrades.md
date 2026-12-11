@@ -108,6 +108,18 @@ Database updates, all applied by `drush updb`:
   is removed from `system.site`, user displays gain a hidden `created`
   component, and exposed numeric filters in Views gain min/max labels.
 
+New installs only (an existing site keeps its settings):
+
+- **The standard profile's front page is `/admin/welcome`**, which answers
+  anonymous visitors with 403 by design, and `default_admin` is the default
+  theme. The profile also creates no content types, so `/node` and
+  `/rss.xml` are 404 and nothing an anonymous visitor can read exists yet.
+  `verify-site.sh` expects `/` to answer, so the template's install steps set
+  the front page to `/user/login`, as core's standard recipe does. With Entra
+  configured, `/` then redirects to `/oauth/login`, which `verify-site.sh`
+  accepts for `/` as it already did for `/user/login`. Set your real home page
+  once the site has content.
+
 Code changes to check in custom code and contrib:
 
 - **`user.toolbar_link_builder` is gone.** Toolbar now provides

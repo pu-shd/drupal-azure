@@ -100,18 +100,21 @@ SERVER_PORT=""
 serve() {
   local body_file="$1" status="${2:-200}"
   SERVER_PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
-  python3 - "$body_file" "$status" "$SERVER_PORT" "${APP_HEADERS:-1}" >/dev/null 2>&1 <<'PYSERVE' &
+  python3 - "$body_file" "$status" "$SERVER_PORT" "${APP_HEADERS:-1}" "${LOCATION:-}" >/dev/null 2>&1 <<'PYSERVE' &
 import sys, http.server, socketserver
 body = open(sys.argv[1], 'rb').read()
 status = int(sys.argv[2])
 port = int(sys.argv[3])
 app_headers = sys.argv[4] == '1'
+location = sys.argv[5]
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(status)
         self.send_header('Content-Type', 'text/html')
         self.send_header('Content-Length', str(len(body)))
+        if location:
+            self.send_header('Location', location)
         if app_headers:
             # What the container emits.
             self.send_header('X-Generator', 'Drupal 10 (https://www.drupal.org)')
@@ -233,6 +236,29 @@ expect_verify "--expect-block fails when the application answered" "$TMP/good.ht
 printf '<html><head><meta name="Generator" content="Drupal 10"></head><body>Service Unavailable</body></html>' > "$TMP/maint.html"
 expect_verify "an expected 503 passes despite 'Service Unavailable' in the body" "$TMP/maint.html" 503 0 --expect 503
 expect_verify "an unexpected 503 still fails" "$TMP/maint.html" 503 1
+
+# Drupal's Entra SSO module sends sign-in to /oauth/login. Drupal 11.5's
+# standard profile has no page an anonymous visitor can read, so a new site's
+# front page is the sign-in route and `/` takes the same redirect. Only that
+# exact redirect, from the application, without an explicit --expect, passes.
+: > "$TMP/redirect.html"
+LOCATION=/oauth/login expect_verify \
+  "sign-in redirected to the Entra OAuth route passes" "$TMP/redirect.html" 302 0 --endpoints /user/login
+LOCATION=/oauth/login expect_verify \
+  "a front page redirected to the Entra OAuth route passes" "$TMP/redirect.html" 302 0
+LOCATION=/somewhere/else expect_verify \
+  "a front page redirected anywhere else fails" "$TMP/redirect.html" 302 1
+LOCATION=/oauth/login expect_verify \
+  "an explicit --expect 200 still fails the redirect" "$TMP/redirect.html" 302 1 --expect 200
+LOCATION=/oauth/login APP_HEADERS=0 expect_verify \
+  "the redirect without application headers is INCONCLUSIVE" "$TMP/redirect.html" 302 2
+# A per-endpoint expectation (appservice-probe.sh asks for "/=200|403") keeps
+# the exception; only a global --expect, as in a maintenance window, removes it.
+LOCATION=/oauth/login expect_verify \
+  "the redirect passes a per-endpoint expectation such as /=200|403" "$TMP/redirect.html" 302 0 --endpoints "/=200|403"
+# "|" lists alternatives for one endpoint; "," would start a new endpoint.
+expect_verify "/=200|403 accepts Drupal's own 403" "$TMP/drupal403.html" 403 0 --endpoints "/=200|403"
+expect_verify "/=200|403 still fails a 500" "$TMP/500.html" 500 1 --endpoints "/=200|403"
 
 # ---------------------------------------------------------------------------
 # Cross-file consistency.

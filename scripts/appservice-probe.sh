@@ -22,7 +22,7 @@ fi
 
 cd "$(dirname "$0")"
 VERIFY_CONNECT_TO="$host:80:127.0.0.1:80" ./verify-site.sh \
-  "http://$host" --endpoints / --expect 200,403 --attempts 1 --timeout 20
+  "http://$host" --endpoints '/=200|403' --attempts 1 --timeout 20
 if [[ "${3:-}" != --dry-run ]]; then
   printf 'ready\n' > "/home/drupal-probe-$probe_id"
 fi

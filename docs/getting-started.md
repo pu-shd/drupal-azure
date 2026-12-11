@@ -256,6 +256,10 @@ keeps it and the one-time login URL out of the command output.
     printf 'Drupal installation failed. Check the database state before retrying.\n' >&2
     exit 1
   fi
+  # Drupal 11.5's standard front page, /admin/welcome, is 403 for anonymous
+  # visitors by design, and verify-site.sh expects / to render. Change it
+  # later to your site's real home page.
+  vendor/bin/drush config:set system.site page.front /user/login -y
 
   if [[ "$(vendor/bin/drush user:information --uid=1 --field=name)" != "$admin_upn" ||
         "$(vendor/bin/drush user:information --uid=1 --field=mail)" != "$admin_mail" ]]; then

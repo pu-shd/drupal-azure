@@ -174,6 +174,15 @@ if [[ "$RUN_INTEGRATION" == "yes" ]]; then
     exit 1
   fi
 
+  # Drupal 11.5's standard profile makes /admin/welcome the front page, which
+  # answers anonymous visitors with 403 by design. verify-site.sh checks that `/`
+  # renders, so use the front page core's own standard recipe uses instead.
+  if "${COMPOSE[@]}" exec -T web vendor/bin/drush config:set system.site page.front /user/login -y >/dev/null 2>&1; then
+    pass "front page set to /user/login"
+  else
+    fail "could not set the front page"
+  fi
+
   if grep -q "= array (" web/sites/default/settings.php 2>/dev/null; then
     fail "the installer rewrote settings.php — credentials and a hash salt are now in the working tree"
   else
