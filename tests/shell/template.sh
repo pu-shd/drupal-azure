@@ -100,3 +100,4 @@ bash tests/shell/site-auth.sh
 bash tests/shell/site-auth-readback.sh
 bash tests/shell/credential-expiry.sh
 bash tests/shell/setup-site-gate.sh
+bash tests/shell/drupal-core-hold.sh

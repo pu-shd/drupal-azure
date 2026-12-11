@@ -1,5 +1,5 @@
 ###############################################################################
-# Weekly dependency update, as a pull request.
+# Weekly dependency update, as pull requests.
 #
 # The previous version ran `composer update` and pushed the new lock file
 # straight to main, then deployed it. That is the wrong shape for this change
@@ -8,12 +8,34 @@
 # change, and pushing it unreviewed means the first person to find out is
 # whoever loads the site.
 #
-# This opens a PR instead, with a package-by-package diff and a security audit in
-# the body, gated on pull-request.yml. Merging it triggers the normal deploy.
+# This opens PRs instead, each with a package-by-package diff and a security
+# audit in the body, gated on pull-request.yml. Merging one triggers the normal
+# deploy.
 #
-# The PR is opened with GITHUB_TOKEN. GitHub holds the pull-request.yml run it
-# starts as "action_required": approve it from the PR's Checks before
-# reviewing, or the update is reviewed untested. Opening the PR needs
+# Two PRs from one schedule, one per matrix entry:
+#
+#   dependencies       every update EXCEPT a new Drupal core minor. Core is held
+#                      on its locked minor (patch and security releases still
+#                      flow), so this PR stays routine.
+#   drupal-core-minor  only drupal/core* and what core requires, and only when a
+#                      newer minor (e.g. 11.4 -> 11.5) exists. A minor brings
+#                      database updates, config changes and removed APIs; 11.5
+#                      moved body fields to a new text_with_summary module, so a
+#                      site whose config/sync was not updated fails its
+#                      config:import on deploy. It gets its own review, deploy
+#                      and rollback. See docs/drupal-core-upgrades.md.
+#
+# Both PRs edit composer.lock, so merging one makes the other conflict. Merge
+# the dependencies PR first, then dispatch this workflow again:
+# create-pull-request rebuilds the core branch from main, which drops the
+# shared bumps and leaves only the core upgrade.
+#
+# A dispatch with `packages` set is a targeted (security) update: only the
+# dependencies entry runs, and it still fails if core's minor would move.
+#
+# The PRs are opened with GITHUB_TOKEN. GitHub holds the pull-request.yml run
+# each one starts as "action_required": approve it from the PR's Checks before
+# reviewing, or the update is reviewed untested. Opening the PRs needs
 # "Allow GitHub Actions to create and approve pull requests" enabled for the
 # organization and the repository.
 ###############################################################################
@@ -23,12 +45,12 @@ name: Composer update
 on:
   schedule:
     # Monday 02:00 UTC. Early in the week on purpose: a dependency update that
-# needs attention should land when there are working days left to give it.
+    # needs attention should land when there are working days left to give it.
     - cron: '0 2 * * 1'
   workflow_dispatch:
     inputs:
       packages:
-        description: "Space-separated packages to update. Empty updates everything within the constraints in composer.json."
+        description: "Space-separated packages to update. Empty updates everything within the constraints in composer.json, and proposes a new Drupal core minor separately."
         type: string
         required: false
 
@@ -38,7 +60,16 @@ permissions:
 
 jobs:
   update:
+    name: ${{ matrix.kind }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: dependencies
+            branch: automated/composer-update
+          - kind: drupal-core-minor
+            branch: automated/drupal-core-minor
     steps:
       - uses: actions/checkout@v7
 
@@ -47,14 +78,17 @@ jobs:
         with:
           # Must match the PHP_VERSION arg in the Dockerfile. Resolving
           # dependencies on a different PHP than production runs produces a lock
-          # file that satisfies constraints the runtime does not meet.
+          # file that satisfies constraints the runtime does not meet. Composer
+          # also EXECUTES the drupal/core-* plugins (scaffold) on this PHP.
           php-version: '8.4.27'
           tools: composer:v2
           extensions: gd, pdo_mysql, zip, intl, opcache, apcu
 
       - name: Composer update
+        id: update
         env:
           COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
+          KIND: ${{ matrix.kind }}
           # Via the environment, never interpolated into the script. A
           # workflow_dispatch input is attacker-controlled text as far as this
           # runner is concerned, and `${{ ... }}` is substituted before the shell
@@ -63,7 +97,23 @@ jobs:
           INPUT_PACKAGES: ${{ github.event.inputs.packages }}
         run: |
           set -euo pipefail
-          if [ -n "$INPUT_PACKAGES" ]; then
+          if [ "$KIND" = drupal-core-minor ] && [ -n "$INPUT_PACKAGES" ]; then
+            echo "Targeted update requested; a core minor is not proposed on this run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Captured before any update, outside `$(...)` pipelines, so a failure
+          # stops the step instead of yielding an empty hold.
+          before_version=$(./scripts/drupal-core-hold.sh version)
+          before_minor=$(./scripts/drupal-core-hold.sh minor)
+
+          if [ "$KIND" = drupal-core-minor ]; then
+            # The command Drupal documents for core upgrades: core and what it
+            # requires, nothing else.
+            ./scripts/composer-retry.sh update 'drupal/core-*' --with-all-dependencies \
+              --no-interaction --no-progress
+          elif [ -n "$INPUT_PACKAGES" ]; then
             # Package names only: vendor/name, optionally with a version
             # constraint. Anything else is a mistake regardless of intent.
             case "$INPUT_PACKAGES" in
@@ -73,26 +123,75 @@ jobs:
             esac
             # Deliberately unquoted, so a space-separated list becomes several
             # arguments — which is why the character check above matters.
+            # No --with-all-dependencies: it pulls in unrelated transitive bumps
+            # and makes a targeted security fix unreviewable.
             # shellcheck disable=SC2086
-            #
-            # Note the absence of --with-all-dependencies: adding it pulls in
-            # unrelated transitive bumps and makes a targeted security fix
-            # unreviewable.
             ./scripts/composer-retry.sh update $INPUT_PACKAGES --no-interaction --no-progress
           else
-            ./scripts/composer-retry.sh update --no-interaction --no-progress
+            holds=$(./scripts/drupal-core-hold.sh with)
+            with_args=()
+            while IFS= read -r constraint; do
+              with_args+=(--with "$constraint")
+            done <<< "$holds"
+            echo "Holding Drupal core at ${before_minor}.x: ${with_args[*]}"
+            ./scripts/composer-retry.sh update --no-interaction --no-progress "${with_args[@]}"
+          fi
+
+          after_version=$(./scripts/drupal-core-hold.sh version)
+          after_minor=$(./scripts/drupal-core-hold.sh minor)
+          echo "Drupal core: ${before_version} -> ${after_version}"
+          {
+            echo "before_version=${before_version}"
+            echo "after_version=${after_version}"
+            echo "after_minor=${after_minor}"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "$KIND" = dependencies ] && [ "$after_minor" != "$before_minor" ]; then
+            # Fail rather than open a PR that silently carries a core minor.
+            echo "::error::The hold did not hold: Drupal core moved from ${before_version} to ${after_version}."
+            exit 1
+          fi
+          if [ "$KIND" = drupal-core-minor ] && [ "$after_minor" = "$before_minor" ]; then
+            # Patch releases belong to the dependencies PR.
+            echo "No Drupal core minor newer than ${before_minor} is allowed by composer.json. Nothing to propose."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Compose the pull request body
+        if: steps.update.outputs.skip != 'true'
+        env:
+          KIND: ${{ matrix.kind }}
+          BEFORE: ${{ steps.update.outputs.before_version }}
+          AFTER: ${{ steps.update.outputs.after_version }}
+          MINOR: ${{ steps.update.outputs.after_minor }}
         run: |
           set -euo pipefail
           # Outside the checkout: create-pull-request commits every change in
           # the working tree, so a body file written there ends up in the PR.
           body="$RUNNER_TEMP/pr-body.md"
-          {
-            echo "Automated dependency update."
-            echo
-          } > "$body"
+          if [ "$KIND" = dependencies ]; then
+            {
+              echo "Automated dependency update."
+              echo
+              echo "Drupal core stays on its current minor (${AFTER}). A new core minor gets its own PR."
+              echo
+            } > "$body"
+          else
+            {
+              echo "Automated Drupal core upgrade from ${BEFORE} to ${AFTER}."
+              echo "It contains only \`drupal/core*\` and the packages core requires."
+              echo
+              echo "### Before merging"
+              echo "- [ ] Read the [Drupal ${MINOR}.0 release notes](https://www.drupal.org/project/drupal/releases/${MINOR}.0) for update hooks, removed APIs and changed requirements."
+              echo "- [ ] If the dependency update PR is open, merge it first and dispatch **Composer update** again, so this PR shrinks to the core upgrade."
+              echo "- [ ] If \`config/sync\` holds exported config, export what the database updates change and commit it here. Without it the deploy's \`config:import\` can fail. See docs/drupal-core-upgrades.md."
+              echo
+              echo "### After merging"
+              echo "- [ ] The entrypoint takes a pre-deploy backup, then runs \`drush updb\`, \`config:import\` and \`cache:rebuild\`. Check the boot result and the site."
+              echo "- [ ] Rolling back after \`updb\` has run needs the previous image AND the pre-deploy database backup. See docs/operations.md."
+              echo
+            } > "$body"
+          fi
 
           # Diff the lock file package-by-package. `git diff composer.lock` is
           # thousands of lines of hashes; this is the part a reviewer can act on.
@@ -137,13 +236,14 @@ jobs:
 
       - name: Open pull request
         id: pr
+        if: steps.update.outputs.skip != 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          commit-message: "chore(deps): update composer dependencies"
-          title: "Composer dependency update"
+          commit-message: "${{ matrix.kind == 'dependencies' && 'chore(deps): update composer dependencies' || format('chore(deps): upgrade Drupal core to {0}', steps.update.outputs.after_version) }}"
+          title: "${{ matrix.kind == 'dependencies' && 'Composer dependency update' || format('Drupal core {0} upgrade ({1} -> {2})', steps.update.outputs.after_minor, steps.update.outputs.before_version, steps.update.outputs.after_version) }}"
           body-path: ${{ runner.temp }}/pr-body.md
-          branch: automated/composer-update
+          branch: ${{ matrix.branch }}
           delete-branch: true
           labels: dependencies
 
@@ -155,4 +255,5 @@ jobs:
           # in a shell context, and a PR title or branch name containing a quote
           # or a backtick would be executed.
           PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
-        run: echo "Opened PR number ${PR_NUMBER}" >> "$GITHUB_STEP_SUMMARY"
+          KIND: ${{ matrix.kind }}
+        run: echo "Opened or updated ${KIND} PR number ${PR_NUMBER}" >> "$GITHUB_STEP_SUMMARY"
