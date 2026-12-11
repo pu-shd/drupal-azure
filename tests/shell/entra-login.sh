@@ -7,7 +7,10 @@ source scripts/lib/compose.sh
 url="$1"
 upn="$2"
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# FINISHED guards a verdict-less exit: macOS bash 3.2 with `set -e` and an EXIT
+# trap exits 0 on a syntax error, so a broken test would otherwise pass.
+rc=0  # assigned again inside the trap; declared so shellcheck sees it
+trap 'rc=$?; rm -rf "$work"; [[ $rc -ne 0 || "${FINISHED:-}" == 1 ]] || { echo "FAIL: $0 exited 0 before its verdict" >&2; exit 1; }' EXIT
 drush() { "${COMPOSE[@]}" exec -T web vendor/bin/drush "$@"; }
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 
@@ -51,3 +54,4 @@ if appservice_probe stale >/dev/null 2>&1; then
   fail 'App Service probe passed on the wrong image'
 fi
 printf 'PASS: the App Service probe checks Drupal on the expected image\n'
+FINISHED=1

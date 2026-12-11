@@ -4,7 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# FINISHED guards a verdict-less exit: macOS bash 3.2 with `set -e` and an EXIT
+# trap exits 0 on a syntax error, so a broken test would otherwise pass.
+rc=0  # assigned again inside the trap; declared so shellcheck sees it
+trap 'rc=$?; rm -rf "$work"; [[ $rc -ne 0 || "${FINISHED:-}" == 1 ]] || { echo "FAIL: $0 exited 0 before its verdict" >&2; exit 1; }' EXIT
 export SITE_AUTH_TEST_TRACE="$work/trace"
 export AZURE_SUBSCRIPTION=test-subscription AZURE_LOCATION=eastus AZURE_BASE_NAME=gate
 export AZURE_ENVIRONMENT=dev AZURE_PLATFORM=appservice DRUPAL_TRUSTED_HOSTS=site.example
@@ -92,3 +95,4 @@ for platform in appservice containerapps; do
   grep -q "infra/$platform/main.bicep .*siteAuthClientId=$client_id .*--what-if" "$SITE_AUTH_TEST_TRACE"
   echo "PASS: $platform dry run passes the gate client ID to ARM"
 done
+FINISHED=1

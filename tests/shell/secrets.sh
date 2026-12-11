@@ -222,4 +222,5 @@ else
 fi
 
 printf '\n%d passed, %d failed\n' "$PASSED" "$FAILED"
-[[ "$FAILED" -eq 0 ]]
+# PASSED > 0 too: a file that stops before running a check must not pass vacuously.
+[[ "$FAILED" -eq 0 && "$PASSED" -gt 0 ]]

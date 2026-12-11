@@ -2,7 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+# FINISHED guards a verdict-less exit: macOS bash 3.2 with `set -e` and an EXIT
+# trap exits 0 on a syntax error, so a broken test would otherwise pass.
+rc=0  # assigned again inside the trap; declared so shellcheck sees it
+trap 'rc=$?; rm -rf "$tmp"; [[ $rc -ne 0 || "${FINISHED:-}" == 1 ]] || { echo "FAIL: $0 exited 0 before its verdict" >&2; exit 1; }' EXIT
 for value in -1 1 299 abc 01 999999999999999999999; do
   if DRUPAL_CRON_INTERVAL="$value" bash scripts/cron-loop.sh --check >"$tmp/out" 2>&1; then
     echo "FAIL: accepted invalid interval $value" >&2; exit 1
@@ -34,3 +37,4 @@ DRUPAL_CRON_INTERVAL=0 CRON_CALLS="$tmp/calls" DRUPAL_CRON_DRUSH="$tmp/drush" \
   bash scripts/cron-loop.sh
 [[ ! -e "$tmp/calls" ]]
 echo 'PASS: disabled cron never invokes drush'
+FINISHED=1
