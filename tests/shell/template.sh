@@ -14,7 +14,15 @@ class TemplateTest(unittest.TestCase):
             self.assertIn('ARG PHP_VERSION=8.4.27', pathlib.Path(path).read_text())
         manifest = json.loads(pathlib.Path('composer.json').read_text())
         self.assertEqual('8.4.27', manifest['config']['platform']['php'])
-        self.assertEqual('^11.4', manifest['require']['drupal/core-recommended'])
+        # The core constraints move together, and the lock must sit on that
+        # minor: a scaffold or core-dev left on the old minor resolves, but
+        # scaffolds and tests against a different core than the one deployed.
+        self.assertEqual('^11.5', manifest['require']['drupal/core-recommended'])
+        self.assertEqual('^11.5', manifest['require']['drupal/core-composer-scaffold'])
+        self.assertEqual('^11.5', manifest['require-dev']['drupal/core-dev'])
+        lock = json.loads(pathlib.Path('composer.lock').read_text())
+        core = next(p['version'] for p in lock['packages'] if p['name'] == 'drupal/core')
+        self.assertTrue(core.startswith('11.5.'), f'composer.lock has drupal/core {core}')
 
     def test_database_version_parity(self):
         for path in ('infra/modules/mysql.bicep', 'infra/appservice/main.bicep', 'infra/containerapps/main.bicep'):
