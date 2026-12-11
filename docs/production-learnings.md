@@ -107,12 +107,13 @@ neither.
 
 ## Current template baseline (2026-12-11)
 
-The reference applications and the template lock Drupal 11.5.0 and use PHP
-8.4.27 images. Composer's platform setting, CI and the update workflow run the
-same PHP. The core constraints are `^11.5`; a later minor arrives as its own PR
-([Drupal core upgrades](drupal-core-upgrades.md)). Drupal 12.0 is released but
-not adopted: a major needs its own upgrade plan. PHPUnit metadata and configuration use the Drupal 11 test
-toolchain.
+The reference applications and the template lock Drupal 11.5.0. The template
+uses PHP 8.4.28 images and the applications 8.4.27. Composer's platform setting,
+CI and the update workflow run the same PHP. The core constraints are `^11.5`; a
+later minor arrives as its own PR ([Drupal core
+upgrades](drupal-core-upgrades.md)). Drupal 12.0 is released but not adopted: a
+major needs its own upgrade plan. PHPUnit metadata and configuration use the
+Drupal 11 test toolchain.
 
 Fresh database deployments target MySQL 8.4. The database probe covers the CLI,
 PDO, schema dump and Drupal bootstrap paths so authentication changes are tested

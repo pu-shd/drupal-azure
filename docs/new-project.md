@@ -1,6 +1,6 @@
 # Starting a new project
 
-The template baseline is Drupal 11.4, PHP 8.4.27 and MySQL 8.4. It incorporates
+The template baseline is Drupal 11.5, PHP 8.4.28 and MySQL 8.4. It incorporates
 shared deployment lessons from two maintained Drupal applications. Application
 modules, content, identities, tenant configuration and production exports belong
 to the new project.
