@@ -5,7 +5,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# FINISHED guards a verdict-less exit: macOS bash 3.2 with `set -e` and an EXIT
+# trap exits 0 on a syntax error, so a broken test would otherwise pass.
+rc=0  # assigned again inside the trap; declared so shellcheck sees it
+trap 'rc=$?; rm -rf "$work"; [[ $rc -ne 0 || "${FINISHED:-}" == 1 ]] || { echo "FAIL: $0 exited 0 before its verdict" >&2; exit 1; }' EXIT
 export PATH="$work:$PATH" TRACE="$work/trace"
 export AZURE_RESOURCE_GROUP=rg-gate-test AZURE_PLATFORM=appservice AZURE_APP_NAME=app-gate-test
 export GITHUB_REPO=example/site
@@ -54,3 +57,4 @@ if GATE_HOSTS='bad host;rm' ./scripts/setup-site-gate.sh --dry-run > "$work/out"
   echo 'FAIL: a malformed hostname was accepted' >&2; exit 1
 fi
 echo 'PASS: hostnames are validated'
+FINISHED=1

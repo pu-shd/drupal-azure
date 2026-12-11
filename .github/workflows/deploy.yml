@@ -178,8 +178,12 @@ jobs:
       - name: Skip build if the tag already exists
         id: exists
         run: |
-          if az acr repository show-tags --name "$ACR_NAME" --repository "$IMAGE_NAME" \
-               --query "contains(@, '${{ steps.meta.outputs.tag }}')" -o tsv 2>/dev/null | grep -qi true; then
+          # Captured first, not piped: under the runner's pipefail, `grep -q`
+          # exiting on the first match can SIGPIPE az and turn "found" into
+          # "not found", rebuilding an image that is already in the registry.
+          tag_exists=$(az acr repository show-tags --name "$ACR_NAME" --repository "$IMAGE_NAME" \
+               --query "contains(@, '${{ steps.meta.outputs.tag }}')" -o tsv 2>/dev/null || true)
+          if grep -qi true <<<"$tag_exists"; then
             echo "found=true" >> "$GITHUB_OUTPUT"
             echo "Tag already in the registry; re-rolling the existing image."
           else

@@ -282,6 +282,32 @@ drupal_bootstraps() { # drupal_bootstraps <drush-path>
 }
 
 # ---------------------------------------------------------------------------
+# Does the active configuration match config/sync after the import?
+#
+# A successful `config:import` is not proof of that. One reference application
+# re-imported the same 22 items on every deploy for months while every boot
+# said "ok": saving some entities adds keys that config/sync lacked, so the
+# next import saw a difference again. A core minor upgrade does the same thing
+# when its database updates change config that was not exported (11.5 moved
+# body fields to text_with_summary).
+#
+# Fails closed: only drush exiting 0 AND printing its "no differences" notice
+# counts as clean. The notice goes to stderr, hence 2>&1. Captured, then
+# matched, for the same pipefail reason as drupal_bootstraps.
+# ---------------------------------------------------------------------------
+config_drift_check() { # config_drift_check <drush-path>
+  local out code=0
+  out=$("$1" config:status 2>&1) || code=$?
+  if (( code == 0 )) && [[ "$out" == *"No differences between DB and sync directory"* ]]; then
+    log "Active configuration matches config/sync."
+    return 0
+  fi
+  warn "Active configuration still differs from config/sync after the import (drush exit ${code}):"
+  printf '%s\n' "${out:-(drush printed nothing)}" | head -n 40 >&2 || true
+  return 1
+}
+
+# ---------------------------------------------------------------------------
 # Reject an UNRESOLVED managed-secret reference.
 #
 # When the platform cannot resolve a Key Vault reference, the container does not

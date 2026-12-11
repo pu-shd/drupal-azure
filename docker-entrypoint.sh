@@ -374,6 +374,10 @@ if [[ "$needs_deploy" == "yes" ]]; then
 
       if [[ -d "${APP_ROOT}/config/sync" ]] && compgen -G "${APP_ROOT}/config/sync/*.yml" >/dev/null; then
         run_step critical config_import "$DRUSH" config:import -y
+        # Tolerated: drift degrades the boot result and is logged, but it must
+        # not withhold the version marker, or every restart would re-run updb
+        # and take a fresh backup. See config_drift_check.
+        run_step tolerated config_drift config_drift_check "$DRUSH"
       else
         log "config/sync is empty; skipping config:import."
         record_step "config_import" 0

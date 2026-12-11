@@ -6,7 +6,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+# FINISHED guards a verdict-less exit: macOS bash 3.2 with `set -e` and an EXIT
+# trap exits 0 on a syntax error, so a broken test would otherwise pass.
+rc=0  # assigned again inside the trap; declared so shellcheck sees it
+trap 'rc=$?; rm -rf "$work"; [[ $rc -ne 0 || "${FINISHED:-}" == 1 ]] || { echo "FAIL: $0 exited 0 before its verdict" >&2; exit 1; }' EXIT
 export PATH="$work:$PATH" STUB_DIR="$work" GITHUB_RUN_ID=
 
 cat > "$work/gh" <<'STUB'
@@ -86,3 +89,4 @@ wf=.github/workflows/credential-expiry.yml
 must grep -q 'vars.DRUPAL_SSO_SECRET_EXPIRES' "$wf"
 [[ $(grep -c "if: \${{ !cancelled() &&" "$wf") -ge 2 ]] || { echo 'FAIL: each check must run after an earlier failure' >&2; exit 1; }
 echo 'PASS: the workflow checks both secrets independently'
+FINISHED=1
