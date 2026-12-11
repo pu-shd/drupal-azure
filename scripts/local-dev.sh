@@ -104,7 +104,8 @@ if [[ -n "$IMPORT_FILE" ]]; then
   ok "Schema and configuration applied"
 else
   # Is Drupal already installed in this database?
-  if "${COMPOSE[@]}" exec -T web vendor/bin/drush status --fields=bootstrap 2>/dev/null | grep -q Successful; then
+  bootstrap=$("${COMPOSE[@]}" exec -T web vendor/bin/drush status --fields=bootstrap 2>/dev/null || true)
+  if [[ "$bootstrap" == *Successful* ]]; then
     info "Drupal is already installed; leaving it alone."
     step "Applying pending updates"
     "${COMPOSE[@]}" exec -T web vendor/bin/drush updb -y

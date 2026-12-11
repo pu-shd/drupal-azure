@@ -366,8 +366,11 @@ fi
 # The settings files must carry no placeholder credential. Comment lines are
 # excluded deliberately — the overlay EXPLAINS at length why placeholders are
 # forbidden, and a naive grep flags that explanation as the thing it warns about.
-if grep -vE '^\s*(//|\*|/\*|#)' docker/drupal/settings.azure.php web/sites/default/settings.php \
-     | grep -qiE 'CHANGEME|placeholder-|REPLACE_ME'; then
+# Captured, not piped: under pipefail, `grep -q` exiting on its first match can
+# SIGPIPE the first grep, and the failed pipeline would report a found
+# placeholder as "none found".
+executable_lines=$(grep -vhE '^\s*(//|\*|/\*|#)' docker/drupal/settings.azure.php web/sites/default/settings.php)
+if grep -qiE 'CHANGEME|placeholder-|REPLACE_ME' <<<"$executable_lines"; then
   no "a placeholder credential is present in executable code — that is how a placeholder becomes the production credential"
 else
   ok "no placeholder credentials in the settings files"

@@ -65,7 +65,7 @@ if [[ -z "$IMAGE" ]]; then
 fi
 
 run() { docker run --rm --entrypoint sh "$IMAGE" -c "$1" 2>/dev/null; }
-exists() { run "test -e '$1' && echo ok" | grep -q ok; }
+exists() { [[ "$(run "test -e '$1' && echo ok")" == *ok* ]]; }
 
 printf '%sVerifying %s%s\n' "$BLUE" "$IMAGE" "$NC"
 
@@ -142,7 +142,7 @@ else
 fi
 
 # ── 6. Entrypoint ──────────────────────────────────────────────────────────
-if run "test -x /usr/local/bin/docker-entrypoint.sh && echo ok" | grep -q ok; then
+if [[ "$(run "test -x /usr/local/bin/docker-entrypoint.sh && echo ok")" == *ok* ]]; then
   pass "entrypoint present and executable"
 else
   fail "entrypoint missing or not executable — the container would start without running updb/cim/cr"
@@ -162,7 +162,7 @@ if exists /var/www/html/web/sites/default/settings.azure.php; then
 else
   fail "settings.azure.php missing from the image"
 fi
-if run "grep -q 'settings.azure.php' /var/www/html/web/sites/default/settings.php && echo ok" | grep -q ok; then
+if [[ "$(run "grep -q 'settings.azure.php' /var/www/html/web/sites/default/settings.php && echo ok")" == *ok* ]]; then
   pass "settings.php includes the overlay"
 else
   fail "settings.php does not include settings.azure.php: the database would be unconfigured at runtime"
@@ -193,9 +193,9 @@ esac
 # before a worker handles a request. The settings overlay reads all of its
 # configuration with getenv(), so with the default the site cannot connect to its
 # database while drush in the same container connects fine.
-if run "php-fpm -tt 2>&1 | grep -qi \"clear_env.*value: 'no'\" && echo ok" | grep -q ok; then
+if [[ "$(run "php-fpm -tt 2>&1 | grep -qi \"clear_env.*value: 'no'\" && echo ok")" == *ok* ]]; then
   pass "php-fpm clear_env is off, so getenv() sees the container environment"
-elif run "grep -rqi '^ *clear_env *= *no' /usr/local/etc/php-fpm.d/ && echo ok" | grep -q ok; then
+elif [[ "$(run "grep -rqi '^ *clear_env *= *no' /usr/local/etc/php-fpm.d/ && echo ok")" == *ok* ]]; then
   pass "php-fpm clear_env = no is configured"
 else
   fail "php-fpm clear_env is not disabled: getenv() would return nothing in a web request"
