@@ -15,7 +15,7 @@
         }
     ],
     "require": {
-        "composer/installers": "^2.0",
+        "composer/installers": "^2.4",
         "drupal/azure_oauth_sso": "^1.0",
         "drupal/core-composer-scaffold": "^11.5",
         "drupal/core-recommended": "^11.5",
