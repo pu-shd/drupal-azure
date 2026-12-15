@@ -23,7 +23,8 @@
         "drupal/genpass": "^2.0 || ^3.0",
         "drupal/mailsystem": "^4.4",
         "drupal/symfony_mailer_lite": "^2.0",
-        "drush/drush": "^13.7"
+        "drush/drush": "^13.7",
+        "guzzlehttp/guzzle": "^7.18"
     },
     "conflict": {
         "drupal/drupal": "*"
