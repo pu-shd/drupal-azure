@@ -32,6 +32,20 @@ core upgrade alone.
 Each PR's checks wait for approval (`action_required`) because GITHUB_TOKEN
 opened it. Approve them from the PR's Checks tab before you review.
 
+### Packages held back on purpose
+
+- **`guzzlehttp/guzzle: ^7.18`.** Drupal core accepts Guzzle 7 or 8, and the
+  dependency PR proposed 8.7.0 in December 2026. Guzzle 8 removed
+  `RequestException::hasResponse()` and `getResponse()`. azure_oauth_sso 1.0.9
+  still calls both, in `OauthLogin.php` and `OAuthTokenService.php`. On
+  Guzzle 8, a rejected sign-in code or a Graph error would cause a 500
+  instead of a retry. No test calls those paths over HTTP, so CI would not
+  catch it. `tests/php/GuzzleMajorVersionTest.php` checks the pin. Remove
+  both once azure_oauth_sso supports Guzzle 8.
+- **`composer/installers: ^2.4`.** This is a security floor, not a hold.
+  Versions before 2.4.0 have GHSA-cq4x-wmwc-7frq (path traversal during
+  `composer install`).
+
 A minor needs a `composer.json` change only when its constraint excludes it.
 The template uses `^11.5`, which allows 11.6 and later 11.x. A major (12.0)
 needs a deliberate constraint change and its own upgrade plan.
