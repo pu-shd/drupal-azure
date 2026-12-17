@@ -269,16 +269,16 @@
         },
         {
             "name": "composer/semver",
-            "version": "3.6.0",
+            "version": "3.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/semver.git",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
+                "reference": "b3f93f75858c53e9f064d1eacc6a8a00949ea643"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "url": "https://api.github.com/repos/composer/semver/zipball/b3f93f75858c53e9f064d1eacc6a8a00949ea643",
+                "reference": "b3f93f75858c53e9f064d1eacc6a8a00949ea643",
                 "shasum": ""
             },
             "require": {
@@ -330,7 +330,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/semver/issues",
-                "source": "https://github.com/composer/semver/tree/3.6.0"
+                "source": "https://github.com/composer/semver/tree/3.6.2"
             },
             "funding": [
                 {
@@ -342,8 +342,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T09:13:34+00:00",
-            "published-time": "2026-10-29T09:14:11+00:00"
+            "time": "2026-12-15T21:34:37+00:00",
+            "published-time": "2026-12-15T21:35:17+00:00"
         },
         {
             "name": "consolidation/annotated-command",
@@ -1080,16 +1080,16 @@
         },
         {
             "name": "drupal/core",
-            "version": "11.5.0",
+            "version": "11.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core.git",
-                "reference": "54b61a745705072e3516b66409664591203774b7"
+                "reference": "a4734b8206cc16c1ca8ff368f5e2608f0370c293"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/drupal/core/zipball/54b61a745705072e3516b66409664591203774b7",
-                "reference": "54b61a745705072e3516b66409664591203774b7",
+                "url": "https://api.github.com/repos/drupal/core/zipball/a4734b8206cc16c1ca8ff368f5e2608f0370c293",
+                "reference": "a4734b8206cc16c1ca8ff368f5e2608f0370c293",
                 "shasum": ""
             },
             "require": {
@@ -1129,19 +1129,19 @@
                 "symfony/event-dispatcher": "^7.4",
                 "symfony/filesystem": "^7.4",
                 "symfony/finder": "^7.4",
-                "symfony/http-foundation": "^7.4.13",
-                "symfony/http-kernel": "^7.4.12",
-                "symfony/mailer": "^7.4.12",
-                "symfony/mime": "^7.4.12",
+                "symfony/http-foundation": "^7.4.27",
+                "symfony/http-kernel": "^7.4.27",
+                "symfony/mailer": "^7.4.27",
+                "symfony/mime": "^7.4.27",
                 "symfony/polyfill-iconv": "^1.32",
                 "symfony/polyfill-php84": "^1.32",
                 "symfony/polyfill-php85": "^1.32",
                 "symfony/polyfill-php86": "^1.37",
                 "symfony/process": "^7.4.5",
-                "symfony/psr-http-message-bridge": "^7.4",
-                "symfony/routing": "^7.4.13",
+                "symfony/psr-http-message-bridge": "^7.4.27",
+                "symfony/routing": "^7.4.27",
                 "symfony/runtime": "^7.4.12",
-                "symfony/serializer": "^7.4",
+                "symfony/serializer": "^7.4.27",
                 "symfony/validator": "^7.4",
                 "symfony/yaml": "^7.4.12",
                 "twig/html-extra": "^3.23",
@@ -1262,7 +1262,7 @@
             ],
             "description": "Drupal is an open source content management platform powering millions of websites and applications.",
             "support": {
-                "source": "https://github.com/drupal/core/tree/11.5.0"
+                "source": "https://github.com/drupal/core/tree/11.5.1"
             },
             "funding": [
                 {
@@ -1270,12 +1270,12 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-10T22:55:25+00:00",
-            "published-time": "2026-12-11T00:06:01+00:00"
+            "time": "2026-12-16T17:12:38+00:00",
+            "published-time": "2026-12-16T18:02:01+00:00"
         },
         {
             "name": "drupal/core-composer-scaffold",
-            "version": "11.5.0",
+            "version": "11.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core-composer-scaffold.git",
@@ -1319,30 +1319,30 @@
                 "drupal"
             ],
             "support": {
-                "source": "https://github.com/drupal/core-composer-scaffold/tree/11.5.0"
+                "source": "https://github.com/drupal/core-composer-scaffold/tree/11.5.1"
             },
             "time": "2026-07-09T23:23:20+00:00",
-            "published-time": "2026-12-11T00:07:13+00:00"
+            "published-time": "2026-12-16T18:03:13+00:00"
         },
         {
             "name": "drupal/core-recommended",
-            "version": "11.5.0",
+            "version": "11.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core-recommended.git",
-                "reference": "04408f2ae89252ad1af535d49295d492e3057646"
+                "reference": "263e3f0203135cdd547a8e44263665ac6fdc5f59"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/drupal/core-recommended/zipball/04408f2ae89252ad1af535d49295d492e3057646",
-                "reference": "04408f2ae89252ad1af535d49295d492e3057646",
+                "url": "https://api.github.com/repos/drupal/core-recommended/zipball/263e3f0203135cdd547a8e44263665ac6fdc5f59",
+                "reference": "263e3f0203135cdd547a8e44263665ac6fdc5f59",
                 "shasum": ""
             },
             "require": {
                 "asm89/stack-cors": "~v2.4.0",
                 "composer/semver": "~3.6.0",
                 "doctrine/lexer": "~3.0.3",
-                "drupal/core": "11.5.0",
+                "drupal/core": "11.5.1",
                 "egulias/email-validator": "~4.0.4",
                 "justinrainbow/json-schema": "~6.14.0",
                 "marc-mabe/php-enum": "~v4.7.2",
@@ -1360,30 +1360,30 @@
                 "psr/log": "~3.0.2",
                 "ralouphie/getallheaders": "~3.0.3",
                 "revolt/event-loop": "~v1.0.9",
-                "symfony/console": "~v7.4.24",
-                "symfony/dependency-injection": "~v7.4.24",
+                "symfony/console": "~v7.4.27",
+                "symfony/dependency-injection": "~v7.4.27",
                 "symfony/deprecation-contracts": "~v3.8.1",
-                "symfony/error-handler": "~v7.4.22",
+                "symfony/error-handler": "~v7.4.27",
                 "symfony/event-dispatcher": "~v7.4.17",
                 "symfony/event-dispatcher-contracts": "~v3.8.1",
-                "symfony/filesystem": "~v7.4.24",
-                "symfony/finder": "~v7.4.24",
-                "symfony/http-foundation": "~v7.4.24",
-                "symfony/http-kernel": "~v7.4.24",
-                "symfony/mailer": "~v7.4.24",
-                "symfony/mime": "~v7.4.24",
-                "symfony/process": "~v7.4.24",
-                "symfony/psr-http-message-bridge": "~v7.4.24",
-                "symfony/routing": "~v7.4.24",
-                "symfony/runtime": "~v7.4.24",
-                "symfony/serializer": "~v7.4.24",
+                "symfony/filesystem": "~v7.4.27",
+                "symfony/finder": "~v7.4.27",
+                "symfony/http-foundation": "~v7.4.27",
+                "symfony/http-kernel": "~v7.4.27",
+                "symfony/mailer": "~v7.4.27",
+                "symfony/mime": "~v7.4.27",
+                "symfony/process": "~v7.4.27",
+                "symfony/psr-http-message-bridge": "~v7.4.27",
+                "symfony/routing": "~v7.4.27",
+                "symfony/runtime": "~v7.4.26",
+                "symfony/serializer": "~v7.4.27",
                 "symfony/service-contracts": "~v3.8.1",
-                "symfony/string": "~v7.4.24",
+                "symfony/string": "~v7.4.27",
                 "symfony/translation-contracts": "~v3.8.1",
-                "symfony/validator": "~v7.4.24",
-                "symfony/var-dumper": "~v7.4.24",
-                "symfony/var-exporter": "~v7.4.22",
-                "symfony/yaml": "~v7.4.24"
+                "symfony/validator": "~v7.4.27",
+                "symfony/var-dumper": "~v7.4.26",
+                "symfony/var-exporter": "~v7.4.27",
+                "symfony/yaml": "~v7.4.27"
             },
             "conflict": {
                 "webflo/drupal-core-strict": "*"
@@ -1400,10 +1400,10 @@
             ],
             "description": "Core and its dependencies with known-compatible minor versions. Require this project INSTEAD OF drupal/core.",
             "support": {
-                "source": "https://github.com/drupal/core-recommended/tree/11.5.0"
+                "source": "https://github.com/drupal/core-recommended/tree/11.5.1"
             },
-            "time": "2026-12-10T22:55:25+00:00",
-            "published-time": "2026-12-11T00:06:52+00:00"
+            "time": "2026-12-16T17:12:38+00:00",
+            "published-time": "2026-12-16T18:02:53+00:00"
         },
         {
             "name": "drupal/externalauth",
@@ -1994,22 +1994,22 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.18.0",
+            "version": "7.19.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "fbb22db4a1b4619163a68dc1a7e9ff24efac63f0"
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fbb22db4a1b4619163a68dc1a7e9ff24efac63f0",
-                "reference": "fbb22db4a1b4619163a68dc1a7e9ff24efac63f0",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/b63861354193ae6b39c8fba17338076742d3d38e",
+                "reference": "b63861354193ae6b39c8fba17338076742d3d38e",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "guzzlehttp/promises": "^2.6.2",
-                "guzzlehttp/psr7": "^2.13.7",
+                "guzzlehttp/psr7": "^2.13.8",
                 "php": "^7.2.5 || ^8.0",
                 "psr/http-client": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
@@ -2102,7 +2102,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.18.0"
+                "source": "https://github.com/guzzle/guzzle/tree/7.19.1"
             },
             "funding": [
                 {
@@ -2118,8 +2118,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T17:25:01+00:00",
-            "published-time": "2026-12-10T17:25:51+00:00"
+            "time": "2026-12-17T00:46:39+00:00",
+            "published-time": "2026-12-17T00:47:48+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -2208,16 +2208,16 @@
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "2.13.7",
+            "version": "2.13.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb"
+                "reference": "18359f9bc85cd6827f5dc59fc820499fc2ddd9f3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/efbd6638fa19e42cefbe89ed4f3467ed473991bb",
-                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/18359f9bc85cd6827f5dc59fc820499fc2ddd9f3",
+                "reference": "18359f9bc85cd6827f5dc59fc820499fc2ddd9f3",
                 "shasum": ""
             },
             "require": {
@@ -2307,7 +2307,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/2.13.7"
+                "source": "https://github.com/guzzle/psr7/tree/2.13.8"
             },
             "funding": [
                 {
@@ -2323,8 +2323,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-06T00:13:21+00:00",
-            "published-time": "2026-12-06T00:14:32+00:00"
+            "time": "2026-12-15T23:17:28+00:00",
+            "published-time": "2026-12-15T23:18:08+00:00"
         },
         {
             "name": "html2text/html2text",
@@ -7905,16 +7905,16 @@
         },
         {
             "name": "composer/class-map-generator",
-            "version": "1.9.0",
+            "version": "1.9.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/class-map-generator.git",
-                "reference": "5fa48e0e1992ea8a786df3ceca80625c9a643b75"
+                "reference": "9369ec81fa9c31e5e971966898dda6007bb58a0a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/class-map-generator/zipball/5fa48e0e1992ea8a786df3ceca80625c9a643b75",
-                "reference": "5fa48e0e1992ea8a786df3ceca80625c9a643b75",
+                "url": "https://api.github.com/repos/composer/class-map-generator/zipball/9369ec81fa9c31e5e971966898dda6007bb58a0a",
+                "reference": "9369ec81fa9c31e5e971966898dda6007bb58a0a",
                 "shasum": ""
             },
             "require": {
@@ -7958,7 +7958,7 @@
             ],
             "support": {
                 "issues": "https://github.com/composer/class-map-generator/issues",
-                "source": "https://github.com/composer/class-map-generator/tree/1.9.0"
+                "source": "https://github.com/composer/class-map-generator/tree/1.9.1"
             },
             "funding": [
                 {
@@ -7970,8 +7970,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-03T10:10:19+00:00",
-            "published-time": "2026-11-03T10:12:49+00:00"
+            "time": "2026-12-14T10:38:23+00:00",
+            "published-time": "2026-12-14T10:50:02+00:00"
         },
         {
             "name": "composer/composer",
@@ -8311,16 +8311,16 @@
         },
         {
             "name": "composer/xdebug-handler",
-            "version": "3.1.0",
+            "version": "3.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/xdebug-handler.git",
-                "reference": "9ade436e94b5a869a88b8306d993c25538d3b478"
+                "reference": "8a9661d2e7868e86a1f1233bbfee5808ca69505a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/xdebug-handler/zipball/9ade436e94b5a869a88b8306d993c25538d3b478",
-                "reference": "9ade436e94b5a869a88b8306d993c25538d3b478",
+                "url": "https://api.github.com/repos/composer/xdebug-handler/zipball/8a9661d2e7868e86a1f1233bbfee5808ca69505a",
+                "reference": "8a9661d2e7868e86a1f1233bbfee5808ca69505a",
                 "shasum": ""
             },
             "require": {
@@ -8357,7 +8357,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/xdebug-handler/issues",
-                "source": "https://github.com/composer/xdebug-handler/tree/3.1.0"
+                "source": "https://github.com/composer/xdebug-handler/tree/3.1.1"
             },
             "funding": [
                 {
@@ -8369,8 +8369,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T19:20:28+00:00",
-            "published-time": "2026-11-25T19:31:20+00:00"
+            "time": "2026-12-15T11:02:00+00:00",
+            "published-time": "2026-12-15T11:27:50+00:00"
         },
         {
             "name": "dealerdirect/phpcodesniffer-composer-installer",
@@ -8642,16 +8642,16 @@
         },
         {
             "name": "drupal/core-dev",
-            "version": "11.5.0",
+            "version": "11.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/drupal/core-dev.git",
-                "reference": "11bf2e7c1d65c0458acc3f16c3b6730e7438f9b3"
+                "reference": "6e4bed14a01ba58a256edfdad5a997ed0f91962e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/drupal/core-dev/zipball/11bf2e7c1d65c0458acc3f16c3b6730e7438f9b3",
-                "reference": "11bf2e7c1d65c0458acc3f16c3b6730e7438f9b3",
+                "url": "https://api.github.com/repos/drupal/core-dev/zipball/6e4bed14a01ba58a256edfdad5a997ed0f91962e",
+                "reference": "6e4bed14a01ba58a256edfdad5a997ed0f91962e",
                 "shasum": ""
             },
             "require": {
@@ -8673,10 +8673,10 @@
                 "phpstan/phpstan": "^1.12.27 || ^2.3.6",
                 "phpstan/phpstan-phpunit": "^1.4.2 || ^2.1.1",
                 "phpunit/phpunit": "^11.5.50",
-                "symfony/browser-kit": "^7.4",
+                "symfony/browser-kit": "^7.4.27",
                 "symfony/css-selector": "^7.4",
-                "symfony/dom-crawler": "^7.4.12",
-                "symfony/error-handler": "^7.4",
+                "symfony/dom-crawler": "^7.4.27",
+                "symfony/error-handler": "^7.4.27",
                 "symfony/lock": "^7.4",
                 "symfony/var-dumper": "^7.4",
                 "vincentlanglet/twig-cs-fixer": "^4.0"
@@ -8696,10 +8696,10 @@
             ],
             "description": "require-dev dependencies from drupal/drupal; use in addition to drupal/core-recommended to run tests from drupal/core.",
             "support": {
-                "source": "https://github.com/drupal/core-dev/tree/11.5.0"
+                "source": "https://github.com/drupal/core-dev/tree/11.5.1"
             },
-            "time": "2026-11-19T14:17:30+00:00",
-            "published-time": "2026-12-11T00:07:19+00:00"
+            "time": "2026-12-16T12:24:59+00:00",
+            "published-time": "2026-12-16T18:03:19+00:00"
         },
         {
             "name": "google/protobuf",
@@ -9027,16 +9027,16 @@
         },
         {
             "name": "mikey179/vfsstream",
-            "version": "v1.6.12",
+            "version": "v1.6.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/bovigo/vfsStream.git",
-                "reference": "fe695ec993e0a55c3abdda10a9364eb31c6f1bf0"
+                "reference": "516eb092b620059d42965d114507ae069ab968d3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/bovigo/vfsStream/zipball/fe695ec993e0a55c3abdda10a9364eb31c6f1bf0",
-                "reference": "fe695ec993e0a55c3abdda10a9364eb31c6f1bf0",
+                "url": "https://api.github.com/repos/bovigo/vfsStream/zipball/516eb092b620059d42965d114507ae069ab968d3",
+                "reference": "516eb092b620059d42965d114507ae069ab968d3",
                 "shasum": ""
             },
             "require": {
@@ -9075,8 +9075,8 @@
                 "source": "https://github.com/bovigo/vfsStream/tree/master",
                 "wiki": "https://github.com/bovigo/vfsStream/wiki"
             },
-            "time": "2024-08-29T18:43:31+00:00",
-            "published-time": "2024-08-29T18:46:25+00:00"
+            "time": "2026-12-17T08:23:42+00:00",
+            "published-time": "2026-12-17T08:25:12+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -12036,16 +12036,16 @@
         },
         {
             "name": "seld/jsonlint",
-            "version": "1.12.3",
+            "version": "1.12.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Seldaek/jsonlint.git",
-                "reference": "fc858de620c8c84bcd0aa8ff55b0cc228878f652"
+                "reference": "3a4a635a6a98b3283d818f7b91105a33d7d5c5fe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Seldaek/jsonlint/zipball/fc858de620c8c84bcd0aa8ff55b0cc228878f652",
-                "reference": "fc858de620c8c84bcd0aa8ff55b0cc228878f652",
+                "url": "https://api.github.com/repos/Seldaek/jsonlint/zipball/3a4a635a6a98b3283d818f7b91105a33d7d5c5fe",
+                "reference": "3a4a635a6a98b3283d818f7b91105a33d7d5c5fe",
                 "shasum": ""
             },
             "require": {
@@ -12084,7 +12084,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Seldaek/jsonlint/issues",
-                "source": "https://github.com/Seldaek/jsonlint/tree/1.12.3"
+                "source": "https://github.com/Seldaek/jsonlint/tree/1.12.4"
             },
             "funding": [
                 {
@@ -12092,8 +12092,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T10:30:42+00:00",
-            "published-time": "2026-12-07T10:31:46+00:00"
+            "time": "2026-12-15T21:46:30+00:00",
+            "published-time": "2026-12-15T21:47:08+00:00"
         },
         {
             "name": "seld/phar-utils",
