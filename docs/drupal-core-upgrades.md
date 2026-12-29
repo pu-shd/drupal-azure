@@ -29,8 +29,10 @@ the dependency PR first**, then dispatch the workflow again (`gh workflow run
 composer-update.yml`). The core branch is rebuilt from `main` and shrinks to the
 core upgrade alone.
 
-Each PR's checks wait for approval (`action_required`) because GITHUB_TOKEN
-opened it. Approve them from the PR's Checks tab before you review.
+GitHub holds each PR's `pull_request` checks for approval (`action_required`)
+because GITHUB_TOKEN pushed it. The workflow also dispatches `pull-request.yml`
+on the branch, and that run starts straight away and reports on the PR's head
+commit. Review once it passes; the held run can be ignored.
 
 ### Packages held back on purpose
 

@@ -90,6 +90,12 @@ jobs:
           ./scripts/test-composer-validate.sh
           ./scripts/composer-validate.sh
 
+      # The Security audit runs scripts/security-fix.sh to propose a fix when it
+      # finds advisories. This checks it against a throwaway project locked to
+      # a vulnerable package (uses Packagist).
+      - name: security-fix.sh
+        run: ./scripts/test-security-fix.sh
+
       - name: composer audit
         run: composer audit --no-interaction --abandoned=report --locked
 

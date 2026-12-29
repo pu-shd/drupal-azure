@@ -116,6 +116,50 @@ class TemplateTest(unittest.TestCase):
         self.assertIsNone(re.search(r'(?<![/\w])pr-body\.md', workflow), 'composer-update.yml writes pr-body.md inside the checkout')
         self.assertFalse(pathlib.Path('pr-body.md').exists(), 'pr-body.md is checked in at the repository root')
 
+    def test_composer_bot_dispatches_validation(self):
+        # The bot pushes with GITHUB_TOKEN, and the pull_request run that push
+        # starts waits for approval ("action_required", no jobs). Bot PRs then
+        # show no validation at all until someone approves it. A
+        # workflow_dispatch run starts straight away and its checks attach to
+        # the PR's head commit.
+        self.assertIn('workflow_dispatch:', pathlib.Path('.github/workflows/pull-request.yml').read_text())
+        workflow = pathlib.Path('.github/workflows/composer-update.yml').read_text()
+        self.assertRegex(workflow, r'(?m)^permissions:\n(?:  .*\n)*  actions: write$')
+        pr = workflow.index('id: pr')
+        dispatch = workflow.find('gh workflow run pull-request.yml')
+        self.assertGreater(dispatch, pr, 'validation is dispatched after the PR branch is pushed')
+        step = workflow[workflow.rindex('- name:', 0, dispatch):dispatch + 120]
+        self.assertIn('--ref "$BRANCH"', step)
+        self.assertIn('BRANCH: ${{ matrix.branch }}', step)
+        self.assertIn("'created'", step)
+        self.assertIn("'updated'", step)
+
+    def test_security_audit_proposes_a_fix(self):
+        # Until 2026-12-29 the audit only filed an issue. It now opens the
+        # narrowest fix as a PR (scripts/security-fix.sh), validates it, and
+        # links it from the issue. The fix steps must never stop the issue,
+        # and the PR must carry only composer.json and composer.lock.
+        workflow = pathlib.Path('.github/workflows/security-audit.yml').read_text()
+        for scope in ('contents', 'pull-requests', 'issues', 'actions'):
+            self.assertRegex(workflow, r'(?m)^permissions:\n(?:  .*\n)*  ' + scope + r': write$')
+        self.assertIn('FIX_BRANCH: automated/security-fix', workflow)
+        fix = workflow.index('./scripts/security-fix.sh')
+        fix_step = workflow[workflow.rindex('- name:', 0, fix):fix]
+        self.assertIn("if: steps.audit.outputs.exit_code != '0'", fix_step)
+        self.assertIn('continue-on-error: true', fix_step)
+        cpr = workflow.index('peter-evans/create-pull-request@')
+        cpr_step = workflow[workflow.rindex('- name:', 0, cpr):workflow.index('- name:', cpr)]
+        self.assertIn('id: cpr', cpr_step)
+        self.assertIn('branch: automated/security-fix', cpr_step)
+        self.assertRegex(cpr_step, r'add-paths: \|\n\s+composer\.json\n\s+composer\.lock\n')
+        self.assertIn('continue-on-error: true', cpr_step)
+        dispatch = workflow.index('gh workflow run pull-request.yml')
+        self.assertGreater(dispatch, cpr)
+        self.assertIn('--ref automated/security-fix', workflow[dispatch:dispatch + 120])
+        self.assertGreater(workflow.index('PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}'), cpr, 'the issue is written after the PR, and links it')
+        self.assertIn('gh pr list --state open --head "$FIX_BRANCH"', workflow, 'a clean audit closes the unneeded PR')
+        self.assertIn('./scripts/test-security-fix.sh', pathlib.Path('.github/workflows/pull-request.yml').read_text())
+
 unittest.main(verbosity=2)
 PY
 bash tests/shell/cron.sh

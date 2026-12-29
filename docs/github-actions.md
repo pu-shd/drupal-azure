@@ -134,7 +134,7 @@ every fifteen minutes.
 | `drupal-cron.yml` | `vars.AZURE_APP_NAME` |
 | `scheduled-backup.yml` | `vars.AZURE_RESOURCE_GROUP` |
 | `credential-expiry.yml` | `vars.SITE_AUTH_SECRET_EXPIRES` or `vars.DRUPAL_SSO_SECRET_EXPIRES`; needs no Azure access |
-| `pull-request.yml`, `composer-update.yml`, `security-audit.yml` | nothing — they need no Azure access and work immediately |
+| `pull-request.yml`, `composer-update.yml`, `security-audit.yml` | nothing — they need no Azure access and work immediately. The last two open PRs, which needs "Allow GitHub Actions to create and approve pull requests" |
 
 They start running **by themselves** once the values exist. There is nothing to
 uncomment, which is deliberate: the alternative — commenting out the trigger and

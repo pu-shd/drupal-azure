@@ -20,3 +20,17 @@ remove them.
   `composer remove masterminds/html5 --no-update` and
   `composer update drupal/core-recommended masterminds/html5 -W`. Then confirm
   that `composer audit --locked` is clean.
+
+## Automatic security pull requests
+
+When the Security audit finds advisories, it files the tracking issue
+and runs `scripts/security-fix.sh`. The script updates only the affected
+packages, never to a new Drupal core minor. If that lowers the number of
+advisories, the workflow opens or refreshes a pull request on the
+`automated/security-fix` branch, starts its validation on it, and links it
+from the issue. Advisories the update can't clear stay listed in the pull
+request and the issue; those need a manual fix such as the alias above. Once
+the audit passes on main, the workflow closes the issue and any security pull
+request still open.
+
+To preview what it would do: `scripts/security-fix.sh --dry-run`.
