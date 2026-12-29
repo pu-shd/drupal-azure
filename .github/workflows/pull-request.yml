@@ -83,8 +83,12 @@ jobs:
       # --strict catches the things that break a build much later: a lock file
       # out of sync with composer.json, an unbounded version constraint, a
       # missing allow-plugins entry that makes the scaffold silently not run.
+      # The wrapper allows only the warning for an inline alias that carries a
+      # security fix past a core pin (docs/dependency-overrides.md).
       - name: composer validate --strict
-        run: composer validate --strict
+        run: |
+          ./scripts/test-composer-validate.sh
+          ./scripts/composer-validate.sh
 
       - name: composer audit
         run: composer audit --no-interaction --abandoned=report --locked
