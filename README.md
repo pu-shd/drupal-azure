@@ -65,6 +65,7 @@ Also available as an index: [`docs/`](docs/README.md).
 | **[Troubleshooting](docs/troubleshooting.md)** | Start here when something breaks. Organised by symptom |
 | **[Operations](docs/operations.md)** | Logs, rollbacks, restores, drush, scaling |
 | **[Drupal core upgrades](docs/drupal-core-upgrades.md)** | Core minor PRs, carrying the config they change, removing a module |
+| **[Dependency overrides](docs/dependency-overrides.md)** | Temporary Composer aliases for security fixes, and when to remove them |
 | **[Upgrading PHP](docs/php-upgrades.md)** | Where the PHP version lives, and the bump procedure |
 | **[Configuration](docs/configuration.md)** | Every variable, and where it comes from |
 

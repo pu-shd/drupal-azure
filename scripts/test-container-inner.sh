@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-composer validate --strict
+scripts/composer-validate.sh
 vendor/bin/phpunit --colors=always --testsuite unit
 bash scripts/test.sh --shell
 vendor/bin/phpcs --standard=phpcs.xml

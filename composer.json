@@ -24,7 +24,8 @@
         "drupal/mailsystem": "^4.4",
         "drupal/symfony_mailer_lite": "^2.0",
         "drush/drush": "^13.7",
-        "guzzlehttp/guzzle": "^7.18"
+        "guzzlehttp/guzzle": "^7.18",
+        "masterminds/html5": "2.13.1 as 2.12.0"
     },
     "conflict": {
         "drupal/drupal": "*"
