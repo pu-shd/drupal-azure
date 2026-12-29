@@ -101,7 +101,7 @@ neither.
 | Key Vault soft delete reserves the name, so teardown-then-rebuild — the exact loop this template supports — failed on a name conflict mentioning nothing about soft delete | purge protection off; `azure-nuke.sh` offers to purge |
 | `baseName` allowed 16 characters but the storage account name caps at 24, so a long name failed **after** the VNet and MySQL server existed | `@maxLength(11)`, plus a check before provisioning |
 | `composer update` committed to `main` and deployed unreviewed — a Drupal update moves core and thirty modules at once | `composer-update.yml` opens a PR with a package diff and an audit |
-| An advisory published on a Tuesday sat unnoticed until the following Monday | `security-audit.yml`, daily, one tracking issue |
+| An advisory published on a Tuesday sat unnoticed until the following Monday | `security-audit.yml`, daily, one tracking issue and a PR with the narrowest fix it can make |
 | Drupal 11.5 arrived **inside the weekly dependency PR**, next to dozens of routine bumps. Its database updates moved body fields to a new module, and with the old `config/sync` the deploy's `config:import` fails | core held on its minor (`scripts/drupal-core-hold.sh`); a core minor gets its own PR. Config method in [drupal-core-upgrades.md](drupal-core-upgrades.md) |
 
 ---

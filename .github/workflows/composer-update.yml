@@ -33,9 +33,11 @@
 # A dispatch with `packages` set is a targeted (security) update: only the
 # dependencies entry runs, and it still fails if core's minor would move.
 #
-# The PRs are opened with GITHUB_TOKEN. GitHub holds the pull-request.yml run
-# each one starts as "action_required": approve it from the PR's Checks before
-# reviewing, or the update is reviewed untested. Opening the PRs needs
+# The PRs are opened with GITHUB_TOKEN. GitHub holds the pull_request run of
+# pull-request.yml that each push starts as "action_required" (no jobs), so
+# this workflow also dispatches pull-request.yml on the branch. That run starts
+# straight away and its checks attach to the PR's head commit. The held run
+# can be ignored. Opening the PRs needs
 # "Allow GitHub Actions to create and approve pull requests" enabled for the
 # organization and the repository.
 ###############################################################################
@@ -57,6 +59,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # To dispatch pull-request.yml on the PR branch (see above).
+  actions: write
 
 jobs:
   update:
@@ -250,6 +254,13 @@ jobs:
           branch: ${{ matrix.branch }}
           delete-branch: true
           labels: dependencies
+
+      - name: Validate the pull request
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ matrix.branch }}
+        run: gh workflow run pull-request.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
 
       - name: Summary
         if: steps.pr.outputs.pull-request-number != ''

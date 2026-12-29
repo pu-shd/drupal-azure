@@ -9,6 +9,12 @@
 # This audits every day and keeps exactly one tracking issue open, updating it
 # rather than filing a duplicate daily and closing it when the audit passes
 # again.
+#
+# When it finds advisories it also proposes the fix: the narrowest composer
+# update that clears them (scripts/security-fix.sh), as a PR on the
+# automated/security-fix branch, validated like any other. The issue links it,
+# or says why no fix could be proposed (for example, a Drupal core pin; see
+# docs/dependency-overrides.md).
 ###############################################################################
 
 name: Security audit
@@ -19,11 +25,16 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # contents and pull-requests: to push the fix branch and open its PR.
+  # actions: to dispatch pull-request.yml on it.
+  contents: write
+  pull-requests: write
   issues: write
+  actions: write
 
 env:
   AUDIT_LABEL: security
+  FIX_BRANCH: automated/security-fix
   ISSUE_TITLE: "Security advisory affecting Composer dependencies"
 
 jobs:
@@ -48,13 +59,71 @@ jobs:
         id: audit
         run: |
           set +e
-          composer audit --no-interaction --abandoned=report --locked > audit.txt 2>&1
+          composer audit --no-interaction --abandoned=report --locked > "$RUNNER_TEMP/audit.txt" 2>&1
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           set -e
-          cat audit.txt
+          cat "$RUNNER_TEMP/audit.txt"
+
+      # Writes only composer.json and composer.lock, and only when the update
+      # lowers the advisory count without moving Drupal core to a new minor.
+      # A failure here or in the next two steps must not stop the issue.
+      - name: Prepare a security fix
+        id: fix
+        if: steps.audit.outputs.exit_code != '0'
+        continue-on-error: true
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
+        run: |
+          ./scripts/security-fix.sh --summary "$RUNNER_TEMP/fix-summary.md" --output "$GITHUB_OUTPUT"
+
+      - name: Compose the security PR body
+        if: steps.fix.outputs.changed == 'true'
+        env:
+          PACKAGES: ${{ steps.fix.outputs.packages }}
+        run: |
+          {
+            echo "Automated security fix for advisories the Security audit found on \`main\`."
+            echo
+            echo "It updates only the affected packages (\`${PACKAGES}\`); everything else stays locked."
+            echo "Merging deploys, so wait for this PR's validation."
+            echo
+            cat "$RUNNER_TEMP/fix-summary.md"
+          } > "$RUNNER_TEMP/pr-body.md"
+          cat "$RUNNER_TEMP/pr-body.md"
+
+      - name: Open or update the security PR
+        id: cpr
+        if: steps.fix.outputs.changed == 'true'
+        continue-on-error: true
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "fix(security): update ${{ steps.fix.outputs.packages }}"
+          title: "Security fix for Composer advisories"
+          body-path: ${{ runner.temp }}/pr-body.md
+          branch: automated/security-fix
+          add-paths: |
+            composer.json
+            composer.lock
+          delete-branch: true
+          labels: security
+
+      # A pull_request run started by this push waits for approval
+      # ("action_required", no jobs). A workflow_dispatch run starts straight
+      # away, and its checks attach to the PR's head commit.
+      - name: Validate the security PR
+        if: steps.cpr.outputs.pull-request-operation == 'created' || steps.cpr.outputs.pull-request-operation == 'updated'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pull-request.yml --repo "$GITHUB_REPOSITORY" --ref automated/security-fix
 
       - name: Compose issue body
         if: steps.audit.outputs.exit_code != '0'
+        env:
+          FIX_CHANGED: ${{ steps.fix.outputs.changed }}
+          FIX_REASON: ${{ steps.fix.outputs.reason }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
         run: |
           {
             echo "\`composer audit --locked\` found one or more advisories affecting dependencies on \`main\`."
@@ -67,11 +136,20 @@ jobs:
             echo
             echo "### Audit output"
             echo '```'
-            cat audit.txt
+            cat "$RUNNER_TEMP/audit.txt"
             echo '```'
             echo
+            echo "### Proposed fix"
+            if [ -n "$PR_NUMBER" ]; then
+              echo "PR #${PR_NUMBER} updates the affected packages. Review it and merge it once its validation passes."
+            elif [ "$FIX_CHANGED" = true ]; then
+              echo "A fix was prepared, but no PR was opened or updated. See the run."
+            else
+              echo "No fix could be proposed automatically: ${FIX_REASON:-the fix step failed; see the run}."
+            fi
+            echo
             echo "### Remediation"
-            echo "Use the workflow dispatch on **Composer update** with the affected package named, so the"
+            echo "If there is no PR, use the workflow dispatch on **Composer update** with the affected package named, so the"
             echo "diff contains the security fix and nothing else:"
             echo
             echo '```'
@@ -82,7 +160,7 @@ jobs:
             echo "unrelated transitive bumps and makes the security change harder to review."
             echo
             echo "_Maintained automatically by the Security audit workflow; closed once the audit passes._"
-          } > issue.md
+          } > "$RUNNER_TEMP/issue.md"
 
       - name: Open or update the tracking issue
         if: steps.audit.outputs.exit_code != '0'
@@ -96,10 +174,10 @@ jobs:
             --search "$ISSUE_TITLE in:title" --json number --jq '.[0].number // empty')
 
           if [ -n "$existing" ]; then
-            gh issue edit "$existing" --body-file issue.md
+            gh issue edit "$existing" --body-file "$RUNNER_TEMP/issue.md"
             echo "Updated issue #$existing"
           else
-            gh issue create --title "$ISSUE_TITLE" --body-file issue.md --label "$AUDIT_LABEL"
+            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/issue.md" --label "$AUDIT_LABEL"
           fi
 
       - name: Close the tracking issue when clean
@@ -114,6 +192,19 @@ jobs:
                 gh issue comment "$n" --body "Resolved: \`composer audit --locked\` passed on \`${GITHUB_SHA}\`."
                 gh issue close "$n"
               done
+
+      # A security PR the audit no longer needs (main was fixed another way,
+      # for example by the weekly update) would otherwise stay open and drift.
+      - name: Close the unneeded security PR when clean
+        if: steps.audit.outputs.exit_code == '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          numbers=$(gh pr list --state open --head "$FIX_BRANCH" --json number --jq '.[].number')
+          for number in $numbers; do
+            gh pr close "$number" --delete-branch \
+              --comment "\`composer audit --locked\` passes on \`${GITHUB_SHA}\` without this PR. Closing automatically."
+          done
 
       # Last, so the issue is filed before the run goes red. A red scheduled run
       # is the at-a-glance signal that main needs attention; it clears on the next
