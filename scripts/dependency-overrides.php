@@ -18,11 +18,12 @@
  *
  * Usage:
  *   php scripts/dependency-overrides.php [--lock FILE] [--format text|markdown]
- *                                        [--annotate]
+ *                                        [--annotate] [--vendor DIR]
  *
  * --annotate prints a GitHub Actions ::warning:: per removable alias instead
  * of the report. Exits 1 on a lock it cannot read or an alias of a package
- * that is not locked. Needs vendor/ (composer/semver) from `composer install`.
+ * that is not locked. Needs vendor/composer/semver from `composer install`;
+ * --vendor DIR points elsewhere.
  */
 
 declare(strict_types=1);
@@ -31,6 +32,7 @@ use Composer\Semver\Semver;
 
 $root = dirname(__DIR__);
 $lockPath = $root . '/composer.lock';
+$vendor = $root . '/vendor';
 $format = 'text';
 $annotate = FALSE;
 
@@ -49,6 +51,10 @@ while ($args) {
       }
       break;
 
+    case '--vendor':
+      $vendor = (string) array_shift($args);
+      break;
+
     case '--annotate':
       $annotate = TRUE;
       break;
@@ -63,14 +69,22 @@ function fail(string $message): never {
   exit(1);
 }
 
-$autoload = $root . '/vendor/autoload.php';
-if (!is_file($autoload)) {
-  fail("$autoload is missing; run composer install first");
+// Only composer/semver, not vendor/autoload.php: the full autoloader runs
+// Composer's platform check, which dies when this PHP is older than the lock
+// requires (a CI runner on 8.3 against a lock that needs 8.4).
+$semver = $vendor . '/composer/semver/src';
+if (!is_dir($semver)) {
+  fail("$semver is missing; run composer install first");
 }
-require $autoload;
-if (!class_exists(Semver::class)) {
-  fail('composer/semver is not installed');
-}
+spl_autoload_register(static function (string $class) use ($semver): void {
+  $prefix = 'Composer\\Semver\\';
+  if (str_starts_with($class, $prefix)) {
+    $file = $semver . '/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+    if (is_file($file)) {
+      require $file;
+    }
+  }
+});
 
 $json = is_readable($lockPath) ? file_get_contents($lockPath) : FALSE;
 $lock = $json === FALSE ? NULL : json_decode($json, TRUE);

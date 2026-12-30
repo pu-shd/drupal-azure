@@ -89,6 +89,15 @@ run --lock "$TMP/absent.lock"
 run --bogus
 [ "$status" -ne 0 ] && ok "unknown option fails" || bad "unknown option fails (exit $status)" "$out"
 
+# A runner's PHP can be older than the lock requires (thesis-system's ran 8.3
+# against a lock needing 8.4). vendor/autoload.php then dies in Composer's
+# platform check, so the checker must load composer/semver on its own.
+mkdir -p "$TMP/vendor/composer"
+ln -s "$REPO_ROOT/vendor/composer/semver" "$TMP/vendor/composer/semver"
+echo '<?php throw new RuntimeException("platform check failed");' >"$TMP/vendor/autoload.php"
+run --lock "$TMP/pinned.lock" --vendor "$TMP/vendor"
+[ "$status" = 0 ] && grep -q 'still needed' <<<"$out" && ok "works when vendor/autoload.php would fail" || bad "works when vendor/autoload.php would fail (exit $status)" "$out"
+
 # The real lock parses and reports on its override, whichever way it goes.
 run
 [ "$status" = 0 ] && grep -q '^masterminds/html5 ' <<<"$out" && ok "real composer.lock" || bad "real composer.lock (exit $status)" "$out"
