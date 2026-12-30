@@ -89,7 +89,7 @@ run --lock "$TMP/absent.lock"
 run --bogus
 [ "$status" -ne 0 ] && ok "unknown option fails" || bad "unknown option fails (exit $status)" "$out"
 
-# A runner's PHP can be older than the lock requires (thesis-system's ran 8.3
+# A runner's PHP can be older than the lock requires (one ran 8.3
 # against a lock needing 8.4). vendor/autoload.php then dies in Composer's
 # platform check, so the checker must load composer/semver on its own.
 mkdir -p "$TMP/vendor/composer"
