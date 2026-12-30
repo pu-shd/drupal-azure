@@ -14,9 +14,9 @@ remove them.
   changes. It reports that release as 2.12.0, so core's pin is satisfied.
   `composer audit` checks the real version.
 - **When to remove it:** Remove it once a `drupal/core-recommended` release
-  allows a fixed version. Nothing fails when that happens, so check the pin
-  on each core update:
-  `composer show drupal/core-recommended | grep html5`. To remove it:
+  allows a fixed version. `scripts/dependency-overrides.php` reports this (see
+  [Knowing when an override can go](#knowing-when-an-override-can-go)). To
+  remove it:
   `composer remove masterminds/html5 --no-update` and
   `composer update drupal/core-recommended masterminds/html5 -W`. Then confirm
   that `composer audit --locked` is clean.
@@ -29,8 +29,29 @@ packages, never to a new Drupal core minor. If that lowers the number of
 advisories, the workflow opens or refreshes a pull request on the
 `automated/security-fix` branch, starts its validation on it, and links it
 from the issue. Advisories the update can't clear stay listed in the pull
-request and the issue; those need a manual fix such as the alias above. Once
+request and the issue; those need a manual fix such as the alias above.
+PR validation (`pull-request.yml`) fails only on advisories a change adds
+(`scripts/audit-new-advisories.sh` compares the lock with main's), so a pull
+request that fixes some advisories but not all can still pass. The
+advisories it leaves show as warnings. Once
 the audit passes on main, the workflow closes the issue and any security pull
 request still open.
 
 To preview what it would do: `scripts/security-fix.sh --dry-run`.
+
+## Knowing when an override can go
+
+Nothing fails when core raises the pin an alias works around, so
+`scripts/dependency-overrides.php` checks it: an alias can go once every
+locked package that requires the aliased package accepts its real version.
+It needs `vendor/` (run `composer install` first).
+
+- The weekly Composer update pull requests include its report under
+  "Dependency overrides". Watch the core-minor one in particular.
+- PR validation shows a warning on every pull request once an alias
+  can be removed.
+- To check by hand: `php scripts/dependency-overrides.php`.
+
+If core moves past the alias instead (e.g. requires `~2.14.0` while the alias
+pins 2.13.1), the weekly `composer update` fails with a conflict naming the
+package. Remove or raise the alias then.

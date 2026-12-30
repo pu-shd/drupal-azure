@@ -53,6 +53,8 @@ You will rarely run these directly; the workflows and the Dockerfile do.
 | `composer-retry.sh` | Bounded retries around composer, for transient registry failures |
 | `composer-validate.sh` | `composer validate --strict`, allowing only the inline-alias warning ([dependency overrides](../docs/dependency-overrides.md)) |
 | `security-fix.sh` | Narrowest composer update that clears audit advisories; the Security audit opens it as a PR ([dependency overrides](../docs/dependency-overrides.md)) |
+| `audit-new-advisories.sh` | PR audit gate: fails only on advisories the change adds compared with `--base` (default `origin/main`) |
+| `dependency-overrides.php` | Says whether each inline alias in `composer.lock` is still needed; in the weekly update PRs and as a PR warning ([dependency overrides](../docs/dependency-overrides.md)) |
 | `lib/prompt.sh` | Interactive prompts that skip when a value is already set |
 | `lib/platform.sh` | App Service / Container Apps abstraction |
 | `lib/secrets.sh` | Resolves credentials from Key Vault so no human handles them |

@@ -231,6 +231,11 @@ jobs:
             }
           ' >> "$body"
 
+          # Says when an inline alias (docs/dependency-overrides.md) can go; a
+          # core update that raises a pin is the moment it becomes removable.
+          php scripts/dependency-overrides.php --format markdown >> "$body"
+          echo "" >> "$body"
+
           {
             echo "### Security audit of the new lock file"
             echo '```'

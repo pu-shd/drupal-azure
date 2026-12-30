@@ -96,13 +96,33 @@ jobs:
       - name: security-fix.sh
         run: ./scripts/test-security-fix.sh
 
-      - name: composer audit
-        run: composer audit --no-interaction --abandoned=report --locked
+      # Fails only on advisories this change adds. A plain `composer audit`
+      # failed every PR while main carried an advisory that could not be fixed
+      # yet (2026-12-28), including the security PR fixing the rest. The daily
+      # Security audit still fails on any advisory on main.
+      - name: audit-new-advisories.sh
+        run: ./scripts/test-audit-new-advisories.sh
+
+      - name: composer audit (new advisories only)
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/heads/${BASE}:refs/remotes/origin/${BASE}"
+          ./scripts/audit-new-advisories.sh --base "origin/${BASE}"
 
       - name: Install dependencies
         env:
           COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
         run: ./scripts/composer-retry.sh install --no-interaction --no-progress
+
+      # An inline alias (docs/dependency-overrides.md) stays until someone
+      # removes it; nothing fails when core raises the pin it works around.
+      # This warns on every PR once an alias is no longer needed.
+      - name: Dependency overrides
+        run: |
+          ./scripts/test-dependency-overrides.sh
+          php scripts/dependency-overrides.php
+          php scripts/dependency-overrides.php --annotate
 
       - name: Unit tests
         run: vendor/bin/phpunit --colors=always --testsuite unit

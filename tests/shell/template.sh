@@ -160,6 +160,32 @@ class TemplateTest(unittest.TestCase):
         self.assertIn('gh pr list --state open --head "$FIX_BRANCH"', workflow, 'a clean audit closes the unneeded PR')
         self.assertIn('./scripts/test-security-fix.sh', pathlib.Path('.github/workflows/pull-request.yml').read_text())
 
+    def test_pr_audit_fails_only_on_new_advisories(self):
+        # On 2026-12-28 an advisory that Drupal core's pin made unfixable
+        # failed the plain `composer audit` of every PR, including a security
+        # PR fixing the rest. The PR gate compares with the base branch; the
+        # daily Security audit still fails on any advisory on main.
+        pr = pathlib.Path('.github/workflows/pull-request.yml').read_text()
+        self.assertNotRegex(pr, r'(?m)^\s*(?:run:\s*)?composer audit\b')
+        gate = pr.index('./scripts/audit-new-advisories.sh --base')
+        self.assertIn('git fetch --no-tags --depth=1 origin', pr[pr.rindex('- name:', 0, gate):gate], 'the checkout is shallow')
+        self.assertIn('./scripts/test-audit-new-advisories.sh', pr)
+        audit = pathlib.Path('.github/workflows/security-audit.yml').read_text()
+        self.assertIn('composer audit --no-interaction --abandoned=report --locked', audit)
+        self.assertNotIn('audit-new-advisories', audit)
+
+    def test_overrides_report_when_they_can_go(self):
+        # Nothing fails when core raises the pin an inline alias works around,
+        # so dependency-overrides.php says when the alias can go: in the weekly
+        # update PRs and as a PR validation warning (after install: it needs
+        # composer/semver from vendor/).
+        pr = pathlib.Path('.github/workflows/pull-request.yml').read_text()
+        install = pr.index('composer-retry.sh install')
+        self.assertGreater(pr.index('./scripts/test-dependency-overrides.sh'), install)
+        self.assertGreater(pr.index('php scripts/dependency-overrides.php --annotate'), install)
+        update = pathlib.Path('.github/workflows/composer-update.yml').read_text()
+        self.assertIn('php scripts/dependency-overrides.php --format markdown >> "$body"', update)
+
 unittest.main(verbosity=2)
 PY
 bash tests/shell/cron.sh
