@@ -71,7 +71,9 @@ composer update --lock --no-install --no-security-blocking --quiet
 check "partial reports changed=true" 'grep -qx "changed=true" "$tmp/partial.out"'
 check "partial moves email-validator past 4.0.6" 'php -r "exit(version_compare(\$argv[1], \"4.0.7\", \">=\") ? 0 : 1);" "$(locked egulias/email-validator)"'
 check "partial leaves pinned html5 at 2.12.0" '[ "$(locked masterminds/html5)" = "2.12.0" ]'
-check "partial summary reports html5 as remaining" 'sed -n "/Audit of the new lock/,\$p" "$tmp/partial.md" | grep -q "masterminds/html5"'
+# One awk, not sed | grep -q: grep -q exits at the first match, sed then dies
+# writing to the closed pipe, and pipefail fails the check (seen in CI).
+check "partial summary reports html5 as remaining" 'awk "/Audit of the new lock/ { f = 1 } f && /masterminds\/html5/ { found = 1 } END { exit !found }" "$tmp/partial.md"'
 
 # 5. A clean project: nothing to do.
 cd "$tmp/fix"
